@@ -58,7 +58,14 @@ footer a{color:var(--acc)}
 <div class="chips" id="chips"></div>
 </header>
 <div id="out"><div class="hint"><b>Ingen master vises endnu.</b><br>Klik et sted på kortet – eller søg en adresse – for at se de nærmeste master og hvilken vej, du skal pege.</div></div>
-<footer><details><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
+<footer><details><summary>Hvad betyder båndene (MHz)?</summary>
+<table style="border-collapse:collapse;font-size:13px"><tr><th align="left">Bånd</th><th align="left">Typisk rolle</th><th align="left">Forhindringer</th></tr>
+<tr><td>700 / 800 / 900</td><td>Stor rækkevidde, god indendørs. Lavere hastighed (kanaler ca. 5–20 MHz).</td><td>Betyder lidt</td></tr>
+<tr><td>1800 / 2100 / 2600</td><td>Hovedbånd for hastighed i 4G (kanaler ca. 10–20 MHz).</td><td>Moderat</td></tr>
+<tr><td>3500 (5G)</td><td>Hurtigste 5G. Meget bred kanal (auktion 2021: TDC Net 130 MHz, 3 120 MHz i alt i båndet).</td><td>Betyder meget: mure, træer, tonet glas</td></tr>
+<tr><td>26000 (mmWave)</td><td>Auktioneret 2021. Meget kort rækkevidde.</td><td>Kræver næsten fri sigtelinje</td></tr></table>
+Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger – det kender siden ikke. Tal fra pressedækning af 5G-auktionen 2021 (MereMobil, RCR Wireless) – ikke kontrolleret mod Energistyrelsens register. Kanalbredder for 4G-bånd er typiske værdier, ikke målt. Hastighed afhænger også af belastning og tidspunkt.
+</details><details><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
 </aside>
 <main id="mapw"><div id="map"></div></main>
 </div>
@@ -140,7 +147,9 @@ function pick(lat,lon,label,live){
     mk.bindPopup(`<b>${CAR[r.k].n}</b><br>${esc(t[7])}<br>Mast ${esc(t[8])}`);
     const tech=[t[3]?"4G":"",t[4]?"5G":""].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join("");
     const bands=[...new Set([...t[5],...t[6]])].sort((a,b)=>a-b).map(x=>`<span class="tag">${x} MHz</span>`).join("");
-    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.i?"nr. 2 for selskabet":"selskabets nærmeste"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div></div></div>`;
+    const hi=t[4]&&t[6].some(x=>x>=3300);
+    const adv=hi?"5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).":t[4]?"5G kun på lavere bånd: forhindringer betyder mindre.":"Kun 4G: forhindringer betyder mindre.";
+    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.i?"nr. 2 for selskabet":"selskabets nærmeste"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
   });
   out.innerHTML=h;AIM=res.slice();renderAim();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
