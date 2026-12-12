@@ -1,0 +1,22 @@
+name: probe-dfs
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      T: ${{ secrets.DFS_TOKEN }}
+    steps:
+      - name: Probe endpoints (status and first chars only)
+        run: |
+          probe() {
+            code=$(curl -s -m 60 -o /tmp/o -w "%{http_code}" "$2")
+            echo "$1 -> $code : $(head -c 150 /tmp/o | tr '\n' ' ' | sed "s/$T/***/g")"
+          }
+          probe dfs-wfs-token  "https://api.dataforsyningen.dk/GeoDanmark60_NOHIST_GML3?service=WFS&request=GetCapabilities&token=$T"
+          probe dfs-wfs-apikey "https://api.dataforsyningen.dk/GeoDanmark60_NOHIST_GML3?service=WFS&request=GetCapabilities&apikey=$T"
+          probe df-wfs-apikey  "https://wfs.datafordeler.dk/GEODKV/GEODKV_WFS/1.0.0/WFS?service=WFS&version=2.0.0&request=GetCapabilities&apikey=$T"
+          probe df-wfs-token   "https://wfs.datafordeler.dk/GEODKV/GEODKV_WFS/1.0.0/WFS?service=WFS&version=2.0.0&request=GetCapabilities&token=$T"
+          probe df-svc-token   "https://services.datafordeler.dk/GeoDanmarkVektor/GeoDanmark60_NOHIST_GML3/1.0.0/WFS?SERVICE=WFS&REQUEST=GetCapabilities&token=$T"
+          probe dhm-wms-token  "https://api.dataforsyningen.dk/dhm?service=WMS&request=GetCapabilities&token=$T"
+          probe dhm-wcs-token  "https://api.dataforsyningen.dk/dhm_wcs_DAF?service=WCS&request=GetCapabilities&token=$T"
+          probe df-dhm-wcs     "https://services.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?service=WCS&request=GetCapabilities&token=$T"

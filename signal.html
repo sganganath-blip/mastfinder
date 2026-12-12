@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afstand eller frit udsyn? – 4G/5G</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e5e7eb;font:14px system-ui,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:12px}
+h1{font-size:18px;margin:4px 0 2px}
+.s{color:#9fb0cc;font-size:12px;margin-bottom:10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#111a2e;border:1px solid #243049;border-radius:10px;padding:10px}
+label{display:block;color:#9fb0cc;font-size:12px;margin-bottom:3px}
+input[type=range],select{width:100%}
+select{background:#0b1220;color:#e5e7eb;border:1px solid #243049;border-radius:6px;padding:5px}
+svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-radius:10px;margin-top:10px;display:block}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.k{background:#111a2e;border:1px solid #243049;border-radius:10px;padding:10px}
+.k b{font-size:24px}.k small{color:#9fb0cc}
+.g{color:#4ade80}.y{color:#facc15}.r{color:#f87171}
+.bar{height:12px;background:#1c2a47;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.n{color:#9fb0cc;font-size:11px;line-height:1.5;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
+@keyframes w{0%{opacity:.9;r:6}100%{opacity:0;r:var(--R)}}
+.wv{fill:none;stroke-width:2;animation:w 2.4s linear infinite}
+</style></head><body><div class="w">
+<a href="./" style="color:#60a5fa">← Mastepejling</a>
+<h1>Afstand eller frit udsyn? Hvad betyder mest for 4G/5G</h1>
+<div class="s">Skematisk billede. Fri-rum-dæmpning er fysik; forhindringer og hastigheder er illustrative modelværdier (ikke målt, se noten nederst).</div>
+<div class="ctl">
+<div><label>Afstand til mast: <b id="dv"></b></label><input id="d" type="range" min="0.1" max="10" step="0.1" value="1"></div>
+<div><label>Type og bånd</label><select id="f">
+<option value="L700">4G LTE · 700 MHz</option><option value="L1800" selected>4G LTE · 1800 MHz</option><option value="L2600">4G LTE · 2600 MHz</option>
+<option value="N700">5G · 700 MHz</option><option value="N3500">5G · 3500 MHz</option></select></div>
+<div><label>Hvad er der imellem?</label><select id="o">
+<option value="0">Frit udsyn</option><option value="1">Træer</option><option value="2" selected>Murvæg / indendørs</option><option value="3">Bygning + indendørs</option></select></div>
+</div>
+<svg id="v" viewBox="0 0 900 330"></svg>
+<div class="row">
+<div class="k"><small>Total dæmpning</small><br><b id="L"></b><div class="bar"><i id="Lb"></i></div><small id="Ld"></small></div>
+<div class="k"><small>Skønnet download</small><br><b id="dn"></b><div class="bar"><i id="dnb" style="background:#60a5fa"></i></div></div>
+<div class="k"><small>Skønnet upload</small><br><b id="up"></b><div class="bar"><i id="upb" style="background:#c084fc"></i></div></div>
+</div>
+<table><tr><th>Én væg svarer til afstand ×</th><th>700 MHz</th><th>1800 MHz</th><th>2600 MHz</th><th>3500 MHz</th></tr>
+<tr><td>(10 / 14 / 17 / 22 dB) – øvre overslag</td><td>≈ 3×</td><td>≈ 5×</td><td>≈ 7×</td><td>≈ 12×</td></tr></table>
+<div class="n">
+Dansk baseline (Opensignal, feb. 2026): 5G download 229–287 Mbit/s, upload 28–36; samlet download 103–119, upload 15–20 Mbit/s. Annoncerede maksimum (YouSee/Telmore m.fl.): 5G op til 950–1000/90–200, 4G ca. 71/43.<br>
+Skønnet hastighed her er en illustrativ model – IKKE en måling. Antagelser (ikke fra kilder): download falder lineært fra 92 til 128 dB; upload falder hurtigere (fra 92 til 122 dB, fordi routeren kun sender med ca. 23 dBm – 6 dB-forskellen er mit skøn); loftet pr. bånd er Opensignal-gennemsnit (4G 1800/2600: 119/20, 5G 3500: 287/36), mens 700 MHz-loftet (80/15) er mit skøn; forhindringsdæmpning er typiske lærebogsværdier. Fri-rum-formlen er fysik, men i byer falder signalet hurtigere end fri-rum, så virkelige tal er normalt lavere – især for 5G 3500 MHz over få km (dér er modellen for optimistisk), og "væg = N× afstand" er et øvre overslag. Mastehøjde, retning og effekt findes ikke i data, og om en bestemt væg blokerer en bestemt mast kan kun måles på stedet (RSRP/SINR i routeren).<br>
+Regel: 5G på 3500 MHz mister mest bag en væg – en mast 300 m væk bag en væg kan give dårligere signal end en 3 km væk med frit udsyn. Lave bånd (700/800 MHz) tåler vægge bedst.
+</div></div>
+<script>
+const $=i=>document.getElementById(i);
+const MHz={L700:700,L1800:1800,L2600:2600,N700:700,N3500:3500};
+const PEN={700:[0,3,10,18],1800:[0,5,14,26],2600:[0,6,17,30],3500:[0,8,22,38]};
+const MAXK={L700:{d:80,u:15},L1800:{d:119,u:20},L2600:{d:119,u:20},N700:{d:80,u:15},N3500:{d:287,u:36}};
+function rate(k,L){const q=Math.max(0,Math.min(1,(128-L)/(128-92))),qu=Math.max(0,Math.min(1,(122-L)/(122-92)));return{q,d:MAXK[k].d*q,u:MAXK[k].u*qu}}
+function upd(){
+ const d=+$("d").value,k=$("f").value,f=MHz[k],o=+$("o").value,t=k[0];
+ $("dv").textContent=d.toFixed(1)+" km";
+ const fs=32.44+20*Math.log10(d)+20*Math.log10(f),pen=PEN[f][o],L=fs+pen;
+ let r=rate(k,L),note="";
+ if(k==="N3500"){const L2=32.44+20*Math.log10(d)+20*Math.log10(1800)+PEN[1800][o],a=rate("L1800",L2);if(a.d>r.d||a.u>r.u){r={q:Math.max(a.q,r.q),d:Math.max(a.d,r.d),u:Math.max(a.u,r.u)};note=" · 5G for svag, falder tilbage til 4G (1800 MHz)"}}
+ const q=r.q,dn=r.d,up=r.u;
+ const cls=q>.66?"g":q>.33?"y":"r";
+ $("L").textContent=L.toFixed(0)+" dB";$("L").className=cls;
+ $("Ld").textContent="fri-rum "+fs.toFixed(0)+" + forhindring "+pen+note;
+ $("Lb").style.width=Math.min(100,q*100)+"%";$("Lb").style.background={g:"#4ade80",y:"#facc15",r:"#f87171"}[cls];
+ $("dn").textContent="≈ "+Math.round(dn)+" Mbit/s";$("up").textContent="≈ "+Math.round(up)+" Mbit/s";
+ $("dnb").style.width=(dn/287*100)+"%";$("upb").style.width=(up/36*100)+"%";
+ draw(d,t,f,o,cls);
+}
+function draw(d,t,f,o,cls){
+ const col={g:"#4ade80",y:"#facc15",r:"#f87171"}[cls],X=130+Math.min(1,(d-.1)/9.9)*600+ (0),gy=270,hx=Math.min(790,X+0);
+ let s=`<rect x="0" y="${gy}" width="900" height="60" fill="#14213a"/><line x1="0" y1="${gy}" x2="900" y2="${gy}" stroke="#2a3a5c"/>`;
+ // tower
+ s+=`<polygon points="62,${gy} 78,${gy} 74,70 66,70" fill="#cbd5e1"/><rect x="58" y="52" width="24" height="20" rx="3" fill="#f8fafc"/><text x="70" y="42" fill="#9fb0cc" font-size="12" text-anchor="middle">Mast ${t==="N"?"5G":"4G"} ${f} MHz</text>`;
+ // waves
+ for(let i=0;i<4;i++)s+=`<circle class="wv" cx="74" cy="62" r="6" style="--R:${Math.max(120,hx-74)};animation-delay:${-i*.6}s" stroke="${t==="N"?"#c084fc":"#60a5fa"}"/>`;
+ // obstruction
+ const mx=(74+hx)/2;
+ if(o==1)for(let i=0;i<5;i++){const x=mx-40+i*20;s+=`<rect x="${x-2}" y="${gy-30}" width="4" height="30" fill="#78350f"/><ellipse cx="${x}" cy="${gy-42}" rx="14" ry="22" fill="#166534"/>`}
+ if(o==2)s+=`<rect x="${mx-8}" y="${gy-120}" width="16" height="120" fill="#b45309"/><text x="${mx}" y="${gy-128}" fill="#fbbf24" font-size="12" text-anchor="middle">væg</text>`;
+ if(o==3)s+=`<rect x="${mx-40}" y="${gy-170}" width="80" height="170" fill="#64748b"/><text x="${mx}" y="${gy-178}" fill="#cbd5e1" font-size="12" text-anchor="middle">bygning</text>`;
+ // house + router
+ s+=`<rect x="${hx-26}" y="${gy-60}" width="52" height="60" fill="#94a3b8"/><polygon points="${hx-32},${gy-60} ${hx},${gy-90} ${hx+32},${gy-60}" fill="#7f1d1d"/><rect x="${hx-8}" y="${gy-44}" width="16" height="8" rx="2" fill="#22c55e"/><text x="${hx}" y="${gy-98}" fill="#9fb0cc" font-size="12" text-anchor="middle">Router</text>`;
+ // path
+ s+=`<line x1="82" y1="62" x2="${hx-8}" y2="${gy-40}" stroke="${col}" stroke-width="3" stroke-dasharray="${o==0?"0":"10 6"}"/>`;
+ // distance arrow
+ s+=`<line x1="74" y1="${gy+22}" x2="${hx}" y2="${gy+22}" stroke="#9fb0cc"/><text x="${(74+hx)/2}" y="${gy+42}" fill="#e5e7eb" font-size="13" text-anchor="middle">${d.toFixed(1)} km</text>`;
+ $("v").innerHTML=s;
+}
+["d","f","o"].forEach(i=>$(i).oninput=upd);upd();
+</script></body></html>
