@@ -21,6 +21,7 @@ svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-ra
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 @keyframes w{0%{opacity:.9;r:6}100%{opacity:0;r:var(--R)}}
+.mb{background:#111a2e;color:#e5e7eb;border:1px solid #243049;border-radius:6px;padding:5px 14px;cursor:pointer}.mb.on{background:#2563eb;border-color:#2563eb}
 .wv{fill:none;stroke-width:2;animation:w 2.4s linear infinite}
 </style></head><body><div class="w">
 <a href="./" style="color:#60a5fa">← Mastepejling</a>
@@ -34,7 +35,9 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 <div><label>Hvad er der imellem?</label><select id="o">
 <option value="0">Frit udsyn</option><option value="1">Træer</option><option value="2" selected>Murvæg / indendørs</option><option value="3">Bygning + indendørs</option></select></div>
 </div>
+<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
+<div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
 <div class="row">
 <div class="k"><small>Total dæmpning</small><br><b id="L"></b><div class="bar"><i id="Lb"></i></div><small id="Ld"></small></div>
 <div class="k"><small>Skønnet download</small><br><b id="dn"></b><div class="bar"><i id="dnb" style="background:#60a5fa"></i></div></div>
@@ -42,10 +45,49 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </div>
 <table><tr><th>Én væg svarer til afstand ×</th><th>700 MHz</th><th>1800 MHz</th><th>2600 MHz</th><th>3500 MHz</th></tr>
 <tr><td>(10 / 14 / 17 / 22 dB) – øvre overslag</td><td>≈ 3×</td><td>≈ 5×</td><td>≈ 7×</td><td>≈ 12×</td></tr></table>
+<div class="n" style="font-size:13px;color:#cbd5e1">
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">1. Frekvensbånd: 4G (LTE) og 5G</h2>
+Lave frekvenser går langt og gennem vægge, men har mindre kapacitet. Høje frekvenser er hurtigere, men kortere og dårligere gennem vægge. 5G bruger både lave bånd (fx 700 MHz) og højere (fx 3500 MHz).
+<table>
+<tr><th>Bånd</th><th>Rækkevidde</th><th>Gennem vægge</th><th>Hastighed</th><th>Bruges i DK (iflg. tredjepart)</th></tr>
+<tr><td>700 MHz</td><td>Meget lang</td><td>Bedst</td><td>Lav–middel</td><td>4G og 5G (n28)</td></tr>
+<tr><td>800 / 900 MHz</td><td>Lang</td><td>God</td><td>Lav–middel</td><td>4G</td></tr>
+<tr><td>1800 MHz</td><td>Middel</td><td>Middel</td><td>Middel</td><td>4G</td></tr>
+<tr><td>2100 MHz</td><td>Middel</td><td>Middel</td><td>Middel–høj</td><td>4G, 5G</td></tr>
+<tr><td>2600 MHz</td><td>Kortere</td><td>Svagere</td><td>Høj</td><td>4G</td></tr>
+<tr><td>3400–3800 MHz</td><td>Kort</td><td>Dårligst</td><td>Højest</td><td>5G (n78)</td></tr>
+</table>
+<span style="font-size:11px">Rækkevidde, vægge og hastighed er generel radiofysik, vist kvalitativt. Danske bånd: Spectrum Tracker og Kingtone (tredjepartssider, ikke Energistyrelsen); hvilken udbyder der bruger hvilket bånd hvor, er ikke undersøgt her.</span>
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">2. Hvad routeren gør selv, og hvad du kan tune</h2>
+<b>Selv:</b> vælger mast og bånd og falder tilbage fra 5G til 4G, når 5G er for svag.<br>
+<b>Kan tunes (afhænger af model; mange, ikke alle):</b> låse til ét bånd, låse til en bestemt mast, kun 4G eller kun 5G, og tilslutte en udendørs antenne. En lejet/udlånt router fra en udbyder kan være låst; det er ikke undersøgt her.<br>
+<b>Aldrig automatisk:</b> at flytte routeren eller vende antennen.
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">3. Sådan måler du signalet</h2>
+Routerens statusside viser typisk RSRP, RSRQ og SINR. Tommelfingerregel (HiCellTek, en leverandørside; grænser varierer mellem producenter):
+<table>
+<tr><th>Kvalitet</th><th>RSRP (dBm)</th><th>SINR (dB)</th></tr>
+<tr><td>Fremragende</td><td>≥ −80</td><td>≥ 20</td></tr>
+<tr><td>God</td><td>−80 til −90</td><td>13 til 20</td></tr>
+<tr><td>Middel</td><td>−90 til −100</td><td>0 til 13</td></tr>
+<tr><td>Dårlig</td><td>−100 til −110</td><td>&lt; 0</td></tr>
+<tr><td>Meget lav</td><td>&lt; −110</td><td>–</td></tr>
+</table>
+<b>RSRP</b> = signalstyrke. <b>SINR</b> = signalet i forhold til støj og interferens; den afgør ofte farten mest.
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">4. Hvad skal jeg gøre først?</h2>
+1. Flyt routeren til et vindue eller højere op, og mål igen.<br>
+2. Prøv at låse til et lavere bånd (fx 700/800 MHz), hvis routeren kan, og kun hvis 5G 3500 er svag indendørs.<br>
+3. Prøv en anden mast eller et andet selskab, hvis RSRP er god, men SINR er dårlig.<br>
+4. Tilføj en udendørs antenne, hvis RSRP er under ca. −100 dBm indendørs.<br>
+<span style="font-size:11px">Rækkefølgen er en praktisk tommelfingerregel, ikke en måling for dit hjem.</span>
+</div>
 <div class="n">
 Dansk baseline (Opensignal, feb. 2026): 5G download 229–287 Mbit/s, upload 28–36; samlet download 103–119, upload 15–20 Mbit/s. Annoncerede maksimum (YouSee/Telmore m.fl.): 5G op til 950–1000/90–200, 4G ca. 71/43.<br>
 Skønnet hastighed her er en illustrativ model – IKKE en måling. Antagelser (ikke fra kilder): download falder lineært fra 92 til 128 dB; upload falder hurtigere (fra 92 til 122 dB, fordi routeren kun sender med ca. 23 dBm – 6 dB-forskellen er mit skøn); loftet pr. bånd er Opensignal-gennemsnit (4G 1800/2600: 119/20, 5G 3500: 287/36), mens 700 MHz-loftet (80/15) er mit skøn; forhindringsdæmpning er typiske lærebogsværdier. Fri-rum-formlen er fysik, men i byer falder signalet hurtigere end fri-rum, så virkelige tal er normalt lavere – især for 5G 3500 MHz over få km (dér er modellen for optimistisk), og "væg = N× afstand" er et øvre overslag. Mastehøjde, retning og effekt findes ikke i data, og om en bestemt væg blokerer en bestemt mast kan kun måles på stedet (RSRP/SINR i routeren).<br>
-Regel: 5G på 3500 MHz mister mest bag en væg – en mast 300 m væk bag en væg kan give dårligere signal end en 3 km væk med frit udsyn. Lave bånd (700/800 MHz) tåler vægge bedst.
+Regel: 5G på 3500 MHz mister mest bag en væg – en mast 300 m væk bag en væg kan give dårligere signal end en 3 km væk med frit udsyn. Lave bånd (700/800 MHz) tåler vægge bedst.<br>
+Bemærk: en 4G/5G-router vælger som standard selv mast og bånd og falder tilbage til 4G, hvis 5G er for svag (som i modellen ovenfor). Mange (ikke alle) routere kan også tunes manuelt, fx låses til ét bånd eller en bestemt mast, eller sættes til kun 4G eller 5G, hvis det giver en mere stabil forbindelse – det afhænger af routermodel og indstillinger. Routeren kan ikke flytte sig eller vende antennen; placering ved et vindue og evt. en udendørs antenne gør stadig forskellen. Hvad lejede/udlånte routere fra en bestemt udbyder tillader, er ikke undersøgt her.
 </div></div>
 <script>
 const $=i=>document.getElementById(i);
@@ -87,6 +129,81 @@ function draw(d,t,f,o,cls){
  // distance arrow
  s+=`<line x1="74" y1="${gy+22}" x2="${hx}" y2="${gy+22}" stroke="#9fb0cc"/><text x="${(74+hx)/2}" y="${gy+42}" fill="#e5e7eb" font-size="13" text-anchor="middle">${d.toFixed(1)} km</text>`;
  $("v").innerHTML=s;
+ if(window.r3)window.r3(d,t,o,col);
 }
 ["d","f","o"].forEach(i=>$(i).oninput=upd);upd();
+</script></body></html>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+ let mode="2d",inited=false,sc,cam,rd,grp,last=[1,"L",2,"#facc15"],az=-0.35,el=0.3,dist=380,rings=[];
+ function show(m){mode=m;$("m2").classList.toggle("on",m==="2d");$("m3").classList.toggle("on",m==="3d");
+  $("v").style.display=m==="2d"?"block":"none";$("v3").style.display=m==="3d"?"block":"none";$("h3").style.display=m==="3d"?"inline":"none";
+  if(m==="3d"){if(!window.THREE){$("v3").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig). Brug 2D.</div>';return}init();size();build()}}
+ $("m2").onclick=()=>show("2d");$("m3").onclick=()=>show("3d");
+ function init(){if(inited)return;inited=true;const el3=$("v3");
+  sc=new THREE.Scene();sc.background=new THREE.Color(0x0e1830);
+  cam=new THREE.PerspectiveCamera(45,2,1,5000);
+  rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));el3.appendChild(rd.domElement);
+  sc.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(200,400,300);sc.add(dl);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(2000,1200),new THREE.MeshLambertMaterial({color:0x14213a}));g.rotation.x=-Math.PI/2;sc.add(g);
+  grp=new THREE.Group();sc.add(grp);
+  let dn=null;const pts=new Map();
+  el3.addEventListener("pointerdown",e=>{el3.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);dn={x:e.clientX,y:e.clientY}});
+  el3.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;if(pts.size===1){az-=(e.clientX-pts.get(e.pointerId).clientX)*.008;el=Math.max(.05,Math.min(1.4,el+(e.clientY-pts.get(e.pointerId).clientY)*.006))}
+   else{const a=[...pts.values()],o=Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY);pts.set(e.pointerId,e);const b=[...pts.values()],n=Math.hypot(b[0].clientX-b[1].clientX,b[0].clientY-b[1].clientY);dist=Math.max(200,Math.min(1500,dist*o/n))}
+   pts.set(e.pointerId,e)});
+  const up=e=>pts.delete(e.pointerId);el3.addEventListener("pointerup",up);el3.addEventListener("pointercancel",up);
+  el3.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(200,Math.min(1500,dist*(1+e.deltaY*.001)))},{passive:false});
+  addEventListener("resize",size);
+  (function loop(t){requestAnimationFrame(loop);if(mode!=="3d")return;
+   rings.forEach((r,i)=>{const p=((t/2400)+(i%4)/4)%1;r.scale.setScalar(.05+p*r.userData.max);r.material.opacity=.9*(1-p)});
+   const c=grp.userData.c||0;cam.position.set(c+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist);cam.lookAt(c,40,0);rd.render(sc,cam)})(0)}
+ function size(){if(!rd)return;const w=$("v3").clientWidth||600;rd.setSize(w,460);cam.aspect=w/460;cam.updateProjectionMatrix()}
+ function box(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);grp.add(m);return m}
+ function build(){if(!inited)return;const[d,t,o,col]=last;
+  while(grp.children.length)grp.remove(grp.children[0]);rings=[];
+  const L=60+Math.min(1,(d-.1)/9.9)*600,tx=0,hx=L;grp.userData.c=L/2;
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const tree=(x,z,s)=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(2*s,2.5*s,22*s,6),new THREE.MeshLambertMaterial({color:0x78350f}));tr.position.set(x,11*s,z);grp.add(tr);const cr=new THREE.Mesh(new THREE.SphereGeometry(13*s,10,8),new THREE.MeshLambertMaterial({color:0x166534}));cr.position.set(x,32*s,z);grp.add(cr)};
+  const house=(x,z,w,h,dd,c,rc)=>{box(w,h,dd,x,h/2,z,c);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,dd)*.75,h*.5,4),new THREE.MeshLambertMaterial({color:rc}));r.position.set(x,h+h*.25,z);r.rotation.y=Math.PI/4;grp.add(r)};
+  // ground: grass, road, grid
+  const gr=new THREE.GridHelper(2000,50,0x24344f,0x1a2a45);gr.position.y=.2;grp.add(gr);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(2000,22),new THREE.MeshLambertMaterial({color:0x1f2937}));road.rotation.x=-Math.PI/2;road.position.set(L/2,.4,70);grp.add(road);
+  // scenery on both sides of the line of sight
+  const cols=[0x94a3b8,0xcbd5e1,0xa78b6d,0x9ca3af],roofs=[0x7f1d1d,0x7c2d12,0x374151];
+  for(let x=-80;x<L+120;x+=45){
+   [[-1,95],[1,-95]].forEach(([s,z0])=>{if(rnd()<.55)house(x+rnd()*10,z0+s*rnd()*30,28+rnd()*18,22+rnd()*26,26+rnd()*14,cols[(rnd()*4)|0],roofs[(rnd()*3)|0]);else if(rnd()<.8)tree(x+rnd()*20,z0+s*rnd()*30,.8+rnd()*.7)});
+   if(rnd()<.5)tree(x+rnd()*20,(rnd()<.5?-1:1)*(150+rnd()*60),1+rnd()*.6);
+  }
+  for(let x=-80;x<L+120;x+=60){box(2,14,2,x,7,63,0x64748b)}
+  // mast
+  const tw=new THREE.Mesh(new THREE.CylinderGeometry(3,7,150,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(tx,75,0);grp.add(tw);
+  box(18,12,18,tx,155,0,0xf8fafc);
+  const wc=t==="N"?0xc084fc:0x60a5fa;
+  for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:wc,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(tx,155,0);r.rotation.y=Math.PI/2;r.userData.max=Math.max(150,L);grp.add(r);rings.push(r)}
+  // signal beam (cone from mast to router)
+  const len=Math.hypot(hx-21-tx,135),beam=new THREE.Mesh(new THREE.ConeGeometry(Math.min(40,10+len*.05),len,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));
+  beam.position.set((tx+hx-21)/2,(155+20)/2,0);
+  beam.lookAt(new THREE.Vector3(hx-21,20,0));beam.rotateX(Math.PI/2);grp.add(beam);
+  // second mast on the far side of the house (alternative, shown grey)
+  const t2=hx+230;
+  const tw2=new THREE.Mesh(new THREE.CylinderGeometry(3,7,150,8),new THREE.MeshLambertMaterial({color:0x94a3b8}));tw2.position.set(t2,75,0);grp.add(tw2);box(18,12,18,t2,155,0,0xe2e8f0);
+  for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:0xfb923c,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(t2,155,0);r.rotation.y=Math.PI/2;r.userData.max=230;grp.add(r);rings.push(r)}
+  {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(t2-8,155,0),new THREE.Vector3(hx+21,20,0)]),new THREE.LineDashedMaterial({color:0x64748b,dashSize:8,gapSize:6}));l.computeLineDistances();grp.add(l)}
+  // router house
+  house(hx,0,40,40,40,0x94a3b8,0x7f1d1d);box(10,6,2,hx-21,20,0,0x22c55e);
+  const mx=(tx+hx)/2;
+  if(o==1)for(let i=0;i<7;i++){tree(mx-45+i*15,(i%3-1)*14,1.1)}
+  if(o==2)box(8,80,120,mx,40,0,0xb45309);
+  if(o==3){box(60,120,120,mx,60,0,0x64748b);for(let y=20;y<110;y+=22)box(61,8,100,mx,y,0,0x94a3b8)}
+  const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(tx+8,155,0),new THREE.Vector3(hx-21,20,0)]);
+  grp.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:new THREE.Color(col)})));
+ }
+ const PRE={side:[-.35,.3,null],mast:[-1.35,.12,"m"],router:[1.35,.12,"r"],top:[0,1.35,null]};
+ window.cam3=function(k){const p=PRE[k];az=p[0];el=p[1];dist=k==="top"?Math.max(500,(grp.userData.c||0)*2.2):Math.max(380,(grp.userData.c||0)*1.6)};
+ window.r3=function(d,t,o,col){last=[d,t,o,col];if(mode==="3d")build()};
+ window.addEventListener("load",()=>{});
+ upd();show("3d");
+})();
 </script></body></html>
