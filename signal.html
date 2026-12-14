@@ -263,7 +263,7 @@ function draw(d,t,f,o,cls){
  function build5(here,sel,z){
   last5=[here,sel,z];const s=init5();if(!s)return;
   const g=s.grp;while(g.children.length)g.remove(g.children[0]);s.rings=[];s.eye=null;
-  const H=500,maxD=Math.max(...sel.map(r=>r.d),500),sc=H/maxD;
+  const H=500,maxD=Math.max(...sel.map(r=>r.d),100)*1.15,sc=H/maxD;
   const ex=Math.max(1,45/(DEF*sc)),vs=sc*ex,rh=parseFloat($("rh").value)||0;
   const zmin=z?Math.min(...z):0,Y=a=>(a-zmin)*vs;
   const gp=new THREE.Mesh(new THREE.PlaneGeometry(H*3,H*3),new THREE.MeshLambertMaterial({color:0x14213a}));gp.rotation.x=-Math.PI/2;gp.position.y=-1;g.add(gp);
@@ -311,7 +311,8 @@ function draw(d,t,f,o,cls){
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
   const best=[[],[],[]],sel=[];
-  window.TOWERS.forEach(t=>{const d=D(here.lat,here.lon,t[0],t[1]);const a=best[t[2]];if(a)a.push({t,d})});
+  window.TOWERS.forEach(t=>{const d=D(here.lat,here.lon,t[0],t[1]);const a=best[t[2]];if(a&&d<=20000)a.push({t,d})});
+  if(!best.some(a=>a.length)){const src0=m.getSource("ln");if(src0)src0.setData({type:"FeatureCollection",features:[]});build5(here,[],null);$("inf4").innerHTML="";msg("Ingen master inden for 20 km her. Vælg et sted i Danmark.");return}
   const feats=[],pts=[[here.lon,here.lat]];
   const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
   mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
