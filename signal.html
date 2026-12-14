@@ -268,6 +268,7 @@ function draw(d,t,f,o,cls){
   table();
  }
  function label(l1,l2,col){const c=document.createElement("canvas");c.width=256;c.height=72;const g=c.getContext("2d");g.fillStyle="rgba(14,24,48,.88)";g.fillRect(0,0,256,72);g.fillStyle=col;g.font="bold 22px system-ui";g.textAlign="center";g.fillText(l1,128,28);g.fillStyle="#e5e7eb";g.font="20px system-ui";g.fillText(l2,128,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(140,39,1);return s}
+ function badge(n,t,col){const c=document.createElement("canvas");c.width=128;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(64,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,64,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,64,110);g.fillStyle="#e5e7eb";g.fillText(t,64,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(48,48,1);return s}
  function init5(){
   if(S5)return S5;
   if(!window.THREE){$("v5").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig).</div>';return null}
@@ -319,7 +320,7 @@ function draw(d,t,f,o,cls){
    for(let i=0;i<3;i++){const rg=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,top+5,zz);rg.userData.max=70;g.add(rg);s.rings.push(rg)}
    const blk=BK&&BK[j]&&BK[j].some(e=>e.blocking);
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blk?"#ef4444":col)}));g.add(ln);
-   const lb=label(CAR[r.k].n+" "+(r.i+1)+" · "+fd(r.d),z?"≈"+Math.round(tz+DEF)+" m o. havet (antaget)":"højde ukendt",col);lb.position.set(x,top+45,zz);g.add(lb);
+   const lb=badge(j+1,fd(r.d),col);lb.position.set(x,top+32,zz);g.add(lb);
   });
   if(BK&&z){
    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
@@ -360,7 +361,7 @@ function draw(d,t,f,o,cls){
    if(BL==="far")bt='<span style="color:#94a3b8">ikke tjekket (zoom ind)</span>';
    else if(!BL)bt='<span style="color:#94a3b8">tjekker…</span>';
    else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h);bt=bl.length?'<b style="color:#ef4444">Ja – '+bl.length+' bygn., højeste ≈'+Math.round(bl[0].b.h)+' m</b>':'<span style="color:#22c55e">Ingen fundet</span>'}
-   h+='<tr><td><span style="color:'+CAR[r.k].l+'">●</span> '+esc(CAR[r.k].n)+' '+(r.i+1)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+bt+'</td></tr>'});
+   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+bt+'</td></tr>'});
   h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje.</div>';
   box.innerHTML=h;
  }
@@ -375,9 +376,9 @@ function draw(d,t,f,o,cls){
   best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>{
    sel.push({t:r.t,d:r.d,k,i});
    const t=r.t,b=Math.round(B(here.lat,here.lon,t[0],t[1]));
-   const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px solid #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=i+1;
+   const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px solid #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=sel.length;
    const g=t[4]?"5G":(t[3]?"4G":"?");
-   const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${CAR[k].n}</b> · ${g}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
+   const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
    mk.push(new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]).setPopup(p).addTo(m));
    feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
    pts.push([t[1],t[0]]);
