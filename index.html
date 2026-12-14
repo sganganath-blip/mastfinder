@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mastepejling – retning og afstand til nærmeste master</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
 <style>
 :root{--bg:#0b1220;--card:#121c2f;--line:#22304a;--tx:#e6edf7;--mut:#8ea0bd;--acc:#38bdf8}
 *{box-sizing:border-box}
@@ -40,7 +41,7 @@ button.p{background:var(--acc);color:#04202e;border-color:transparent;font-weigh
 .tag{display:inline-block;margin:3px 4px 0 0;padding:1px 7px;border-radius:6px;background:#0a1424;border:1px solid var(--line);font-size:11px;color:#b8c6de}
 footer{padding:6px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}footer summary{cursor:pointer;padding:4px 0}
 footer a{color:var(--acc)}
-#mapw{position:relative;overflow:hidden}#map{height:100%;background:#0a1424}#map.rot{position:absolute;left:50%;top:50%;height:auto}
+#mapw{position:relative;overflow:hidden}#map3d{position:absolute;inset:0;display:none;background:#0a1424}#b3d{position:absolute;left:10px;top:10px;z-index:1000;font-weight:700}#map{height:100%;background:#0a1424}#map.rot{position:absolute;left:50%;top:50%;height:auto}
 .lbl{background:var(--bg);color:var(--tx);border:1px solid var(--c);border-radius:8px;padding:2px 7px;font-weight:600;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px #0008}
 .tw{width:26px;height:26px;border-radius:50%;background:var(--c);color:#06121f;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px #0009;font-size:12px}
 .me{width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid #ef4444;box-shadow:0 0 0 6px #ef444455}
@@ -68,7 +69,7 @@ footer a{color:var(--acc)}
 Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger – det kender siden ikke. Tal fra pressedækning af 5G-auktionen 2021 (MereMobil, RCR Wireless) – ikke kontrolleret mod Energistyrelsens register. Kanalbredder for 4G-bånd er typiske værdier, ikke målt. Hastighed afhænger også af belastning og tidspunkt.
 </details><details><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
 </aside>
-<main id="mapw"><div id="map"></div></main>
+<main id="mapw"><div id="map"></div><div id="map3d"></div><button id="b3d" title="Skift mellem 2D-kort og 3D-visning">3D</button></main>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="towers.js"></script>
@@ -152,7 +153,7 @@ function pick(lat,lon,label,live){
     const adv=hi?"5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).":t[4]?"5G kun på lavere bånd: forhindringer betyder mindre.":"Kun 4G: forhindringer betyder mindre.";
     h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.fb?"4G-reserve (nærmeste kun-4G)":r.i?"nr. 2 for selskabet":MODE==="all"?"selskabets nærmeste":"nærmeste 5G"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
   });
-  out.innerHTML=h;AIM=res.slice();renderAim();
+  out.innerHTML=h;AIM=res.slice();renderAim();if(window.r3d)window.r3d();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
   if(!live||!fitted){if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:16});else map.setView([lat,lon],12);if(live)fitted=true}
   history.replaceState(null,"","#"+lat.toFixed(6)+","+lon.toFixed(6));
@@ -278,6 +279,48 @@ b.onclick=async()=>{
   SK={};on=true;ov.style.display="block";evn="ondeviceorientationabsolute" in window?"deviceorientationabsolute":"deviceorientation";addEventListener(evn,onO,true);draw()};
 document.getElementById("cclose").onclick=()=>{on=false;ov.style.display="none";removeEventListener(evn,onO,true);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
 document.getElementById("cmark").onclick=()=>{SK[sk(az)]=Math.max(0,Math.round(el));draw()};
+})();
+</script>
+</script>
+<script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+const b=document.getElementById("b3d"),el=document.getElementById("map3d"),m2=document.getElementById("map");
+let m3=null,ready=false,mk=[],is3=false;
+function draw(){
+  if(!m3||!ready||!here)return;
+  mk.forEach(x=>x.remove());mk=[];
+  const feats=[],pts=[[here.lon,here.lat]];
+  const me=document.createElement("div");me.className="me";
+  mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m3));
+  (AIM||[]).forEach((r,n)=>{
+    const c=CAR[r.k].l,t=r.t;pts.push([t[1],t[0]]);
+    feats.push({type:"Feature",properties:{c},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
+    const d=document.createElement("div");d.className="tw";d.style.setProperty("--c",c);d.textContent=n+1;
+    const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${CAR[r.k].n}</b><br>${Math.round(r.b)}° · ${fd(r.d)}<br>${esc(t[7])}`);
+    mk.push(new maplibregl.Marker({element:d}).setLngLat([t[1],t[0]]).setPopup(p).addTo(m3));
+  });
+  m3.getSource("ln").setData({type:"FeatureCollection",features:feats});
+  const first=(AIM||[])[0];
+  const bb=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
+  m3.fitBounds(bb,{padding:90,pitch:60,bearing:first?first.b:0,maxZoom:17,duration:800});
+}
+window.r3d=draw;
+function init(){
+  m3=new maplibregl.Map({container:"map3d",style:"https://tiles.openfreemap.org/styles/liberty",center:[here?here.lon:10.6,here?here.lat:56.1],zoom:15,pitch:60,maxPitch:85,attributionControl:{compact:true}});
+  m3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  m3.on("load",()=>{
+    m3.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+    m3.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":4}});
+    ready=true;draw();
+  });
+}
+b.onclick=()=>{
+  is3=!is3;
+  el.style.display=is3?"block":"none";m2.style.visibility=is3?"hidden":"visible";
+  b.textContent=is3?"2D":"3D";
+  if(is3){if(!m3)init();else{m3.resize();draw()}}else map.invalidateSize();
+};
 })();
 </script>
 </body>
