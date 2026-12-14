@@ -77,7 +77,8 @@ Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger �
 const TW=window.TOWERS||[];
 const CAR=[{n:"3 (Hi3G)",c:"#ea580c",l:"#fb923c"},{n:"TDC",c:"#1e40af",l:"#60a5fa"},{n:"Telia / Telenor",c:"#7e22ce",l:"#c084fc"}];
 const on=[true,true,true];
-let MODE="5g";
+let MODE="all";
+const FILT={all:()=>true,"5g":t=>t[4],"4g":t=>t[3]&&!t[4],"5only":t=>t[4]&&!t[3]};
 const GAP=90,EXTRA_MAX=4;
 const RAD=Math.PI/180,R=6371008.8;
 const CARD=["N","NNØ","NØ","ØNØ","Ø","ØSØ","SØ","SSØ","S","SSV","SV","VSV","V","VNV","NV","NNV"];
@@ -99,7 +100,7 @@ function nearest(lat,lon){
     const best=[];
     const near=(f,n)=>{const o=[];for(const t of TW){if(t[2]!==k||!f(t))continue;const d=dist(lat,lon,t[0],t[1]);if(o.length<n||d<o[n-1].d){o.push({t,d});o.sort((x,y)=>x.d-y.d);if(o.length>n)o.pop()}}return o};
     if(MODE==="fb"){const a=near(t=>t[4],1),b=near(t=>t[3]&&!t[4],1);a.forEach(x=>best.push(x));b.forEach(x=>best.push({...x,fb:true}))}
-    else best.push(...near(MODE==="5g"?t=>t[4]:MODE==="4g"?t=>t[3]:()=>true,2));
+    else best.push(...near(FILT[MODE],2));
     best.filter(x=>x.d<=MAXD).forEach((x,i)=>res.push({k,i,fb:x.fb,t:x.t,d:x.d,b:brg(lat,lon,x.t[0],x.t[1]),r:brg(x.t[0],x.t[1],lat,lon)}));
   }
   // Estimates (not measured): while a gap between neighbouring masts exceeds GAP degrees,
@@ -114,7 +115,7 @@ function nearest(lat,lon){
       let bx=null,fb=null;
       for(const t of TW){
         if(!on[t[2]])continue;
-        if(MODE==="4g"?!t[3]:!t[4])continue;
+        if(!FILT[MODE](t))continue;
         const d=dist(lat,lon,t[0],t[1]);
         if(d>lim)continue;
         const b=brg(lat,lon,t[0],t[1]);
@@ -153,7 +154,7 @@ function pick(lat,lon,label,live){
     const bands=[...new Set([...t[5],...t[6]])].sort((a,b)=>a-b).map(x=>`<span class="tag">${x} MHz</span>`).join("");
     const hi=t[4]&&t[6].some(x=>x>=3300);
     const adv=hi?"5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).":t[4]?"5G kun på lavere bånd: forhindringer betyder mindre.":"Kun 4G: forhindringer betyder mindre.";
-    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.fb?"4G-reserve (nærmeste kun-4G)":r.i?"nr. 2 for selskabet":MODE==="4g"?"nærmeste 4G":"nærmeste 5G"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
+    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.i?"nr. 2 for selskabet":"selskabets nærmeste"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
   });
   out.innerHTML=h;AIM=res.slice();renderAim();if(window.r3d)window.r3d();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
@@ -167,7 +168,7 @@ map.on("click",e=>{if(e.latlng.lat<54||e.latlng.lat>58||e.latlng.lng<7||e.latlng
 const chips=document.getElementById("chips");
 CAR.forEach((c,k)=>{const e=document.createElement("div");e.className="chip";e.innerHTML=`<i style="background:${c.l}"></i>${c.n}`;e.onclick=()=>{on[k]=!on[k];e.classList.toggle("off",!on[k]);if(here)pick(here.lat,here.lon,here.label)};chips.appendChild(e)});
 const modes=document.getElementById("modes");
-[["5g","5G"],["fb","5G med 4G-reserve"],["4g","Kun 4G (LTE)"]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
+[["all","Alle"],["5g","5G"],["4g","Kun 4G (LTE)"],["5only","Kun 5G"]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
 
 async function find(){
   const v=document.getElementById("q").value.trim();if(!v)return;
