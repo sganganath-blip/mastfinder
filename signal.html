@@ -231,7 +231,42 @@ function draw(d,t,f,o,cls){
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function msg(t){$("st").textContent=t}
  const DEF=25;
- let tok=0,last5=null,S5=null;
+ let tok=0,last5=null,S5=null,Z=null,BL=null,BK=null,CUR=null,btok=0;
+ const inPoly=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+ function loadB(){
+  if(m.getZoom()<13.2)return "far";
+  const f=m.querySourceFeatures("openmaptiles",{sourceLayer:"building"}),seen=new Set(),out=[];
+  f.forEach(ft=>{const h=ft.properties.render_height;if(!(h>0))return;const g=ft.geometry;
+   const ps=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+   ps.forEach(p=>{const ring=p[0];if(!ring||ring.length<3)return;
+    const key=ring[0][0].toFixed(6)+","+ring[0][1].toFixed(6)+","+ring.length+","+h;if(seen.has(key))return;seen.add(key);
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ring.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+    out.push({ring,h,x0,x1,y0,y1})})});
+  return out;
+ }
+ function analyze(){
+  const {here:P,sel}=CUR,rh=parseFloat($("rh").value)||0,res=[];
+  sel.forEach((r,j)=>{
+   const Q=r.t,n=Math.max(8,Math.ceil(r.d/4)),zH=Z[0]+rh,zM=Z[j+1]+DEF,hit=new Map();
+   for(let i=0;i<n;i++){
+    const u=(i+.5)/n,lat=P.lat+(Q[0]-P.lat)*u,lon=P.lon+(Q[1]-P.lon)*u;
+    for(const b of BL){
+     if(lon<b.x0||lon>b.x1||lat<b.y0||lat>b.y1||!inPoly(lon,lat,b.ring))continue;
+     const zt=Z[0]+(Z[j+1]-Z[0])*u,line=zH+(zM-zH)*u;let e=hit.get(b);
+     if(!e){e={b,zt,blocking:false};hit.set(b,e)}
+     if(zt+b.h>line)e.blocking=true;
+    }
+   }
+   res.push([...hit.values()].filter(e=>!inPoly(P.lon,P.lat,e.b.ring)&&!inPoly(Q[1],Q[0],e.b.ring)));
+  });
+  return res;
+ }
+ function paint(){
+  if(!Z||!CUR)return;
+  BK=(BL&&BL!=="far")?analyze():null;
+  build5(CUR.here,CUR.sel,Z);
+  table();
+ }
  function label(l1,l2,col){const c=document.createElement("canvas");c.width=256;c.height=72;const g=c.getContext("2d");g.fillStyle="rgba(14,24,48,.88)";g.fillRect(0,0,256,72);g.fillStyle=col;g.font="bold 22px system-ui";g.textAlign="center";g.fillText(l1,128,28);g.fillStyle="#e5e7eb";g.font="20px system-ui";g.fillText(l2,128,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(140,39,1);return s}
  function init5(){
   if(S5)return S5;
@@ -262,6 +297,7 @@ function draw(d,t,f,o,cls){
  window.cam5=function(k){const s=init5();if(!s)return;s.eye=null;if(k==="side"){s.az=.5;s.el=.18;s.dist=1100}else if(k==="top"){s.az=0;s.el=1.5;s.dist=1400}else if(k==="me"){s.eye=s.myEye||10;s.az=0}};
  function build5(here,sel,z){
   last5=[here,sel,z];const s=init5();if(!s)return;
+  if(!z||!BK)BK=null;
   const g=s.grp;while(g.children.length)g.remove(g.children[0]);s.rings=[];s.eye=null;
   const H=500,maxD=Math.max(...sel.map(r=>r.d),100)*1.15,sc=H/maxD;
   const ex=Math.max(1,45/(DEF*sc)),vs=sc*ex,rh=parseFloat($("rh").value)||0;
@@ -281,14 +317,25 @@ function draw(d,t,f,o,cls){
    const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4.5,DEF*vs,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(x,base+DEF*vs/2,zz);g.add(tw);
    const hd=new THREE.Mesh(new THREE.BoxGeometry(14,10,14),new THREE.MeshLambertMaterial({color:new THREE.Color(col)}));hd.position.set(x,top+5,zz);g.add(hd);
    for(let i=0;i<3;i++){const rg=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,top+5,zz);rg.userData.max=70;g.add(rg);s.rings.push(rg)}
-   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(col)}));g.add(ln);
+   const blk=BK&&BK[j]&&BK[j].some(e=>e.blocking);
+   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blk?"#ef4444":col)}));g.add(ln);
    const lb=label(CAR[r.k].n+" "+(r.i+1)+" · "+fd(r.d),z?"≈"+Math.round(tz+DEF)+" m o. havet (antaget)":"højde ukendt",col);lb.position.set(x,top+45,zz);g.add(lb);
   });
+  if(BK&&z){
+   const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
+   BK.forEach(arr=>arr.forEach(e=>{
+    if(drawn.has(e.b)){if(e.blocking&&e.b.mesh)e.b.mesh.material.color.set(0xdc2626);return}
+    drawn.add(e.b);
+    const sh=new THREE.Shape(e.b.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
+    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:e.b.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:e.blocking?0xdc2626:0x64748b,transparent:true,opacity:.85}));
+    mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(e.zt);g.add(mesh);e.b.mesh=mesh;
+   }));
+  }
   s.cy=z?Math.max(30,(Math.max(...z)-zmin)*vs/2+30):30;
   const note=z?"Højde forstørret ca. ×"+Math.round(ex)+" (ellers ville masterne ikke kunne ses)":"Terrænhøjde ikke hentet endnu – højder vises ikke";
   $("n5").textContent=note;
  }
- $("rh").addEventListener("change",()=>{if(last5)build5(...last5)});
+ $("rh").addEventListener("change",()=>{if(Z&&CUR&&last5&&last5[2]===Z)paint();else if(last5)build5(...last5)});
  async function elev(here,sel){
   const my=++tok,box=$("inf4");
   box.innerHTML='<span class="s">Henter terrænhøjde…</span>';
@@ -300,12 +347,21 @@ function draw(d,t,f,o,cls){
    z=(await r.json()).elevation;if(!z||z.length!==pts.length)throw new Error("uventet svar");
   }catch(e){if(my===tok)box.innerHTML='<span class="s">Terrænhøjde kunne ikke hentes ('+esc(e.message)+'). Prøv igen senere.</span>';return}
   if(my!==tok)return;
-  build5(here,sel,z);
-  const rh=parseFloat($("rh").value)||0;
-  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m o. havet)</th><th>Antaget højde</th><th>Top (m o. havet)</th><th>Kilde</th></tr>';
-  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td>terrænmodel + din routerhøjde</td></tr>';
-  sel.forEach((r,j)=>{h+='<tr><td><span style="color:'+CAR[r.k].l+'">●</span> '+esc(CAR[r.k].n)+' '+(r.i+1)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td>standardantagelse (ukendt)</td></tr>'});
-  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse og vises derfor som estimat, ikke som målt værdi. Ikke en prognose for signal eller fri sigtelinje.</div>';
+  Z=z;CUR={here,sel};BL=null;BK=null;
+  build5(here,sel,z);table();
+  m.once("idle",()=>setTimeout(()=>{if(my!==tok)return;BL=loadB();paint()},300));
+ }
+ function table(){
+  const {here,sel}=CUR,z=Z,box=$("inf4"),rh=parseFloat($("rh").value)||0;
+  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m o. havet)</th><th>Antaget højde</th><th>Top (m o. havet)</th><th>Bygning i vejen? (estimat)</th></tr>';
+  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td></tr>';
+  sel.forEach((r,j)=>{
+   let bt;
+   if(BL==="far")bt='<span style="color:#94a3b8">ikke tjekket (zoom ind)</span>';
+   else if(!BL)bt='<span style="color:#94a3b8">tjekker…</span>';
+   else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h);bt=bl.length?'<b style="color:#ef4444">Ja – '+bl.length+' bygn., højeste ≈'+Math.round(bl[0].b.h)+' m</b>':'<span style="color:#22c55e">Ingen fundet</span>'}
+   h+='<tr><td><span style="color:'+CAR[r.k].l+'">●</span> '+esc(CAR[r.k].n)+' '+(r.i+1)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+bt+'</td></tr>'});
+  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje.</div>';
   box.innerHTML=h;
  }
  function draw(){
