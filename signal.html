@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afstand eller frit udsyn? – 4G/5G</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#e5e7eb;font:14px system-ui,sans-serif}
@@ -35,8 +36,10 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 <div><label>Hvad er der imellem?</label><select id="o">
 <option value="0">Frit udsyn</option><option value="1">Træer</option><option value="2" selected>Murvæg / indendørs</option><option value="3">Bygning + indendørs</option></select></div>
 </div>
-<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span></span></div>
+<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D</button> <button id="m4" class="mb">Dit sted 3D</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
+<div id="h4" style="display:none;margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <span id="st"></span><br>Eller klik på kortet for at vælge et sted. Linjerne viser de nærmeste master (farve = selskab). Bygninger er fra OpenStreetMap (ikke alle har højde). Dette er et overblik over masterne omkring dig, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
+<div id="v4" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden"></div>
 <div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
 <div class="row">
 <div class="k"><small>Total dæmpning</small><br><b id="L"></b><div class="bar"><i id="Lb"></i></div><small id="Ld"></small></div>
@@ -137,10 +140,12 @@ function draw(d,t,f,o,cls){
 <script>
 (function(){
  let mode="2d",inited=false,sc,cam,rd,grp,last=[1,"L",2,"#facc15"],az=-0.35,el=0.3,dist=380,rings=[];
- function show(m){mode=m;$("m2").classList.toggle("on",m==="2d");$("m3").classList.toggle("on",m==="3d");
+ function show(m){mode=m;$("m2").classList.toggle("on",m==="2d");$("m3").classList.toggle("on",m==="3d");$("m4").classList.toggle("on",m==="loc");
   $("v").style.display=m==="2d"?"block":"none";$("v3").style.display=m==="3d"?"block":"none";$("h3").style.display=m==="3d"?"inline":"none";
+  $("v4").style.display=m==="loc"?"block":"none";$("h4").style.display=m==="loc"?"block":"none";
+  if(m==="loc"){if(window.loc4)window.loc4();return}
   if(m==="3d"){if(!window.THREE){$("v3").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig). Brug 2D.</div>';return}init();size();build()}}
- $("m2").onclick=()=>show("2d");$("m3").onclick=()=>show("3d");
+ $("m2").onclick=()=>show("2d");$("m3").onclick=()=>show("3d");$("m4").onclick=()=>show("loc");
  function init(){if(inited)return;inited=true;const el3=$("v3");
   sc=new THREE.Scene();sc.background=new THREE.Color(0x0e1830);
   cam=new THREE.PerspectiveCamera(45,2,1,5000);
@@ -205,5 +210,50 @@ function draw(d,t,f,o,cls){
  window.r3=function(d,t,o,col){last=[d,t,o,col];if(mode==="3d")build()};
  window.addEventListener("load",()=>{});
  upd();show("3d");
+})();
+</script></body></html>
+<script src="towers.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+ const CAR=[{n:"3 (Hi3G)",l:"#fb923c"},{n:"TDC",l:"#60a5fa"},{n:"Telia / Telenor",l:"#c084fc"}],RAD=Math.PI/180,R=6371000;
+ let m=null,mk=[],here=null;
+ const D=(a,b,c,d)=>{const p=(c-a)*RAD,l=(d-b)*RAD,x=Math.sin(p/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(l/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+ const B=(a,b,c,d)=>{const y=Math.sin((d-b)*RAD)*Math.cos(c*RAD),x=Math.cos(a*RAD)*Math.sin(c*RAD)-Math.sin(a*RAD)*Math.cos(c*RAD)*Math.cos((d-b)*RAD);return (Math.atan2(y,x)/RAD+360)%360};
+ const fd=x=>x<1000?Math.round(x)+" m":(x/1000).toFixed(1)+" km";
+ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function msg(t){$("st").textContent=t}
+ function draw(){
+  mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
+  const best=[[],[],[]];
+  window.TOWERS.forEach(t=>{const d=D(here.lat,here.lon,t[0],t[1]);const a=best[t[2]];if(a)a.push({t,d})});
+  const feats=[],pts=[[here.lon,here.lat]];
+  const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
+  mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
+  best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>{
+   const t=r.t,b=Math.round(B(here.lat,here.lon,t[0],t[1]));
+   const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px solid #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=i+1;
+   const g=t[4]?"5G":(t[3]?"4G":"?");
+   const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${CAR[k].n}</b> · ${g}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
+   mk.push(new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]).setPopup(p).addTo(m));
+   feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
+   pts.push([t[1],t[0]]);
+  })});
+  const src=m.getSource("ln");if(src)src.setData({type:"FeatureCollection",features:feats});
+  const bb=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
+  m.fitBounds(bb,{padding:60,pitch:60,maxZoom:17,duration:800});
+ }
+ function setHere(lat,lon,alt){here={lat,lon};msg(alt!=null?`Højde fra telefonen: ca. ${Math.round(alt)} m (unøjagtig, ofte ±10–50 m)`:"Telefonen gav ingen højde.");draw()}
+ function init(){
+  if(m)return;
+  if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">Kortet eller mastedata kunne ikke indlæses.</div>';return}
+  m=new maplibregl.Map({container:"v4",style:"https://tiles.openfreemap.org/styles/liberty",center:[10.6,56.1],zoom:6.5,pitch:60,maxPitch:85,attributionControl:{compact:true}});
+  m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  m.on("load",()=>{m.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":3,"line-opacity":.9}});draw()});
+  m.on("click",e=>setHere(e.lngLat.lat,e.lngLat.lng,null));
+ }
+ window.loc4=function(){init();if(m)setTimeout(()=>m.resize(),50)};
+ $("gps").onclick=()=>{if(!navigator.geolocation){msg("Placering understøttes ikke.");return}msg("Henter placering…");
+  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude),e=>msg("Kunne ikke hente placering: "+e.message+". Klik i stedet på kortet."),{enableHighAccuracy:true,timeout:15000})};
 })();
 </script></body></html>
