@@ -190,9 +190,9 @@ function draw(d,t,f,o,cls){
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:wc,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(tx,155,0);r.rotation.y=Math.PI/2;r.userData.max=Math.max(150,L);grp.add(r);rings.push(r)}
   // signal beam (cone from mast to router)
   const A=new THREE.Vector3(tx,155,0),Bp=new THREE.Vector3(hx-21,20,0),len=A.distanceTo(Bp),R=Math.min(40,10+len*.05);
-  const seg=(u1,u2,op,c)=>{const p1=A.clone().lerp(Bp,u1),p2=A.clone().lerp(Bp,u2),dir=p2.clone().sub(p1),l=dir.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(2+(R-2)*u2,2+(R-2)*u1,l,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(c),transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)};
-  const pen=last[4]||0,k=Math.max(.15,1-pen/40),u0=((tx+hx)/2-tx)/(hx-21-tx);
-  if(o==0)seg(0,1,.28,col);else{seg(0,u0,.28,col);seg(u0,1,.28*k,col)}
+  const seg=(u1,u2,op,c,w=1)=>{const p1=A.clone().lerp(Bp,u1),p2=A.clone().lerp(Bp,u2),dir=p2.clone().sub(p1),l=dir.length();const m=new THREE.Mesh(new THREE.CylinderGeometry((2+(R-2)*u2)*w,(2+(R-2)*u1)*w,l,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(c),transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)};
+  const pen=last[4]||0,k=Math.max(.06,Math.pow(10,-pen/20)),u0=((tx+hx)/2-tx)/(hx-21-tx);
+  if(o==0)seg(0,1,.4,col);else{const c2=new THREE.Color(col).lerp(new THREE.Color(0xef4444),1-k);seg(0,u0,.4,col);seg(u0,1,Math.max(.12,.4*k),c2,.45+.55*k)}
   const nb=$("n3");if(nb)nb.textContent=o==0?"Gul stråle: frit udsyn, ingen dæmpning.":"Gul stråle: stærk før forhindringen, svagere efter (−"+pen+" dB). Orange mast: frit udsyn, men længere væk (svagere pga. afstand).";
   // second mast on the far side of the house (alternative, shown grey)
   const t2=hx+230;
