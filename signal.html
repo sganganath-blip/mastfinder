@@ -268,7 +268,7 @@ function draw(d,t,f,o,cls){
   table();
  }
  function label(l1,l2,col){const c=document.createElement("canvas");c.width=256;c.height=72;const g=c.getContext("2d");g.fillStyle="rgba(14,24,48,.88)";g.fillRect(0,0,256,72);g.fillStyle=col;g.font="bold 22px system-ui";g.textAlign="center";g.fillText(l1,128,28);g.fillStyle="#e5e7eb";g.font="20px system-ui";g.fillText(l2,128,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(140,39,1);return s}
- function badge(n,t,col){const c=document.createElement("canvas");c.width=128;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(64,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,64,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,64,110);g.fillStyle="#e5e7eb";g.fillText(t,64,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(48,48,1);return s}
+ function badge(n,t,col){const c=document.createElement("canvas");c.width=192;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(96,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,96,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,96,110);g.fillStyle="#e5e7eb";g.fillText(t,96,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(72,48,1);return s}
  function init5(){
   if(S5)return S5;
   if(!window.THREE){$("v5").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig).</div>';return null}
@@ -318,17 +318,18 @@ function draw(d,t,f,o,cls){
    const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4.5,DEF*vs,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(x,base+DEF*vs/2,zz);g.add(tw);
    const hd=new THREE.Mesh(new THREE.BoxGeometry(14,10,14),new THREE.MeshLambertMaterial({color:new THREE.Color(col)}));hd.position.set(x,top+5,zz);g.add(hd);
    for(let i=0;i<3;i++){const rg=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,top+5,zz);rg.userData.max=70;g.add(rg);s.rings.push(rg)}
-   const blk=BK&&BK[j]&&BK[j].some(e=>e.blocking);
-   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blk?"#ef4444":col)}));g.add(ln);
-   const lb=badge(j+1,fd(r.d),col);lb.position.set(x,top+32,zz);g.add(lb);
+   const blkR=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h!==5),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h===5);
+   const blk=blkR||blkA;
+   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blkR?"#ef4444":blkA?"#f59e0b":col)}));g.add(ln);
+   const lb=badge(j+1,fd(r.d)+(z?" · "+(Math.atan2(tz+DEF-(z[0]+rh),r.d)/RAD).toFixed(0)+"°":""),col);lb.position.set(x,top+32,zz);g.add(lb);
   });
   if(BK&&z){
    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
    BK.forEach(arr=>arr.forEach(e=>{
-    if(drawn.has(e.b)){if(e.blocking&&e.b.mesh)e.b.mesh.material.color.set(0xdc2626);return}
+    if(drawn.has(e.b)){if(e.blocking&&e.b.mesh)e.b.mesh.material.color.set(e.b.h===5?0xf59e0b:0xdc2626);return}
     drawn.add(e.b);
     const sh=new THREE.Shape(e.b.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
-    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:e.b.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:e.blocking?0xdc2626:0x64748b,transparent:true,opacity:.85}));
+    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:e.b.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:e.blocking?(e.b.h===5?0xf59e0b:0xdc2626):0x64748b,transparent:true,opacity:.85}));
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(e.zt);g.add(mesh);e.b.mesh=mesh;
    }));
   }
@@ -354,15 +355,17 @@ function draw(d,t,f,o,cls){
  }
  function table(){
   const {here,sel}=CUR,z=Z,box=$("inf4"),rh=parseFloat($("rh").value)||0;
-  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m)</th><th>Antaget højde</th><th>Top (m)</th><th>Bygning i vejen? (estimat)</th></tr>';
-  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td></tr>';
+  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m)</th><th>Antaget højde</th><th>Top (m)</th><th>Retning</th><th>Vinkel op</th><th>Bygning i vejen? (estimat)</th></tr>';
+  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td><td></td><td></td></tr>';
   sel.forEach((r,j)=>{
+   const bd=B(here.lat,here.lon,r.t[0],r.t[1]),brg=Math.round(bd)+"° "+["N","NØ","Ø","SØ","S","SV","V","NV"][Math.round(bd/45)%8];
+   const el=Math.atan2(z[j+1]+DEF-(z[0]+rh),r.d)/RAD,ang=(el>=0?"+":"")+el.toFixed(1)+"°";
    let bt;
    if(BL==="far")bt='<span style="color:#94a3b8">ikke tjekket (zoom ind)</span>';
    else if(!BL)bt='<span style="color:#94a3b8">tjekker…</span>';
-   else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h);bt=bl.length?'<b style="color:#ef4444">Ja – '+bl.length+' bygn., højeste ≈'+Math.round(bl[0].b.h)+' m</b>':'<span style="color:#22c55e">Ingen fundet</span>'}
-   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+bt+'</td></tr>'});
-  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje.</div>';
+   else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h),sure=bl.filter(e=>e.b.h!==5);bt=sure.length?'<b style="color:#ef4444">Ja – '+sure.length+' bygn., højeste ≈'+Math.round(sure[0].b.h)+' m</b>'+(bl.length>sure.length?'<br><span style="color:#f59e0b">+ '+(bl.length-sure.length)+' usikker (5 m)</span>':''):bl.length?'<b style="color:#f59e0b">Usikkert – '+bl.length+' bygn. på 5 m (muligvis standardhøjde)</b>':'<span style="color:#22c55e">Ingen fundet</span>'}
+   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
+  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje.</div>';
   box.innerHTML=h;
  }
  function draw(){
