@@ -167,7 +167,7 @@ map.on("click",e=>{if(e.latlng.lat<54||e.latlng.lat>58||e.latlng.lng<7||e.latlng
 const chips=document.getElementById("chips");
 CAR.forEach((c,k)=>{const e=document.createElement("div");e.className="chip";e.innerHTML=`<i style="background:${c.l}"></i>${c.n}`;e.onclick=()=>{on[k]=!on[k];e.classList.toggle("off",!on[k]);if(here)pick(here.lat,here.lon,here.label)};chips.appendChild(e)});
 const modes=document.getElementById("modes");
-[["all","Alle master"],["5g","Kun 5G"],["fb","5G + 4G-reserve"]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
+[["all","Alle master"],["5g","5G"],["fb","5G med 4G-reserve"]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
 
 async function find(){
   const v=document.getElementById("q").value.trim();if(!v)return;
