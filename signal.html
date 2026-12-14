@@ -198,7 +198,9 @@ function draw(d,t,f,o,cls){
   const t2=hx+230;
   const tw2=new THREE.Mesh(new THREE.CylinderGeometry(3,7,150,8),new THREE.MeshLambertMaterial({color:0x94a3b8}));tw2.position.set(t2,75,0);grp.add(tw2);box(18,12,18,t2,155,0,0xe2e8f0);
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:0xfb923c,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(t2,155,0);r.rotation.y=Math.PI/2;r.userData.max=230;grp.add(r);rings.push(r)}
-  {const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(t2-8,155,0),new THREE.Vector3(hx+21,20,0)]),new THREE.LineDashedMaterial({color:0x64748b,dashSize:8,gapSize:6}));l.computeLineDistances();grp.add(l)}
+  {const A2=new THREE.Vector3(t2,155,0),B2=new THREE.Vector3(hx+21,20,0),l2=A2.distanceTo(B2),ex=20*Math.log10(l2/len),k2=Math.max(.15,1-ex/40),R2=Math.min(40,10+l2*.05);
+   for(let i=0;i<2;i++){const u1=i*.5,u2=u1+.5,p1=A2.clone().lerp(B2,u1),p2=A2.clone().lerp(B2,u2),dir=p2.clone().sub(p1),l=dir.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(2+(R2-2)*u2,2+(R2-2)*u1,l,24,1,true),new THREE.MeshBasicMaterial({color:0xfb923c,transparent:true,opacity:.28*k2*(i?.8:1),side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)}
+   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([A2,B2]),new THREE.LineBasicMaterial({color:0xfb923c}));grp.add(l)}
   // router house
   house(hx,0,40,40,40,0x94a3b8,0x7f1d1d);box(10,6,2,hx-21,20,0,0x22c55e);
   const mx=(tx+hx)/2,mx2=(t2+hx)/2;
