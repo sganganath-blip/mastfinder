@@ -310,7 +310,7 @@ function draw(d,t,f,o,cls){
   const zh=z?z[0]:0,ry=Y(zh)+rh*vs;s.myEye=ry+6;
   if(z&&Y(zh)>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(6,6,Y(zh),10),new THREE.MeshLambertMaterial({color:0x475569}));p.position.y=Y(zh)/2;g.add(p)}
   const me=new THREE.Mesh(new THREE.CylinderGeometry(7,7,Math.max(rh*vs,6),12),new THREE.MeshLambertMaterial({color:0xef4444}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
-  const dl=label("Dig",z?Math.round(z[0]+rh)+" m o. havet":"terræn ukendt","#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);g.add(dl);
+  const dl=label("Dig",z?Math.round(z[0]+rh)+" m":"terræn ukendt","#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);g.add(dl);
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
    const tz=z?z[j+1]:0,base=Y(tz),top=base+DEF*vs,col=CAR[r.k].l;
@@ -333,7 +333,7 @@ function draw(d,t,f,o,cls){
    }));
   }
   s.cy=z?Math.max(30,(Math.max(...z)-zmin)*vs/2+30):30;
-  const note=z?"Højde forstørret ca. ×"+Math.round(ex)+" (ellers ville masterne ikke kunne ses)":"Terrænhøjde ikke hentet endnu – højder vises ikke";
+  const note=z?"Alle højder er i meter over havet. Højde forstørret ca. ×"+Math.round(ex)+" (ellers ville masterne ikke kunne ses)":"Terrænhøjde ikke hentet endnu – højder vises ikke";
   $("n5").textContent=note;
  }
  $("rh").addEventListener("change",()=>{if(Z&&CUR&&last5&&last5[2]===Z)paint();else if(last5)build5(...last5)});
@@ -354,7 +354,7 @@ function draw(d,t,f,o,cls){
  }
  function table(){
   const {here,sel}=CUR,z=Z,box=$("inf4"),rh=parseFloat($("rh").value)||0;
-  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m o. havet)</th><th>Antaget højde</th><th>Top (m o. havet)</th><th>Bygning i vejen? (estimat)</th></tr>';
+  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m)</th><th>Antaget højde</th><th>Top (m)</th><th>Bygning i vejen? (estimat)</th></tr>';
   h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td></tr>';
   sel.forEach((r,j)=>{
    let bt;
