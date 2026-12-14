@@ -38,7 +38,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </div>
 <div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D (læring)</button> <button id="m4" class="mb">3D (dit sted)</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span><br><span id="n3" class="s"></span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
-<div id="h4" style="display:none;margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <button class="mb" onclick="cam5('side')">Side</button> <button class="mb" onclick="cam5('top')">Oppefra</button> <button class="mb" onclick="cam5('me')">Fra dig</button> <span id="st"></span><div id="inf4"></div><br>Brug din placering eller klik på det lille kort for at vælge et sted. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
+<div id="h4" style="display:none;margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" style="width:220px"> <button id="adrb" class="mb">Søg</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <button class="mb" onclick="cam5('side')">Side</button> <button class="mb" onclick="cam5('top')">Oppefra</button> <button class="mb" onclick="cam5('me')">Fra dig</button> <span id="st"></span><div id="inf4"></div><br>Brug din placering eller klik på det lille kort for at vælge et sted. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
 <div id="v4" style="display:none;width:100%;height:240px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden"></div>
 <div id="v5" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div><div id="n5" class="s" style="display:none"></div>
 <div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
@@ -276,7 +276,7 @@ function draw(d,t,f,o,cls){
   const cam=new THREE.PerspectiveCamera(45,2,1,9000),rd=new THREE.WebGLRenderer({antialias:true});
   rd.setPixelRatio(Math.min(2,devicePixelRatio));el.appendChild(rd.domElement);
   sc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(200,500,300);sc.add(dl);
-  const grp=new THREE.Group();sc.add(grp);
+  const grp=new THREE.Group(),v3=new THREE.Vector3();sc.add(grp);
   S5={sc,cam,rd,grp,az:.5,el:.45,dist:1100,rings:[],cy:30,w:0};
   const pts=new Map();
   el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)});
@@ -290,6 +290,7 @@ function draw(d,t,f,o,cls){
    if(w!==S5.w){S5.w=w;rd.setSize(w,460);cam.aspect=w/460;cam.updateProjectionMatrix()}
    S5.rings.forEach((r,i)=>{const p=((t/2400)+(i%3)/3)%1;r.scale.setScalar(.05+p*r.userData.max);r.material.opacity=.9*(1-p)});
    const d=S5.dist,a=S5.az,e=S5.el;
+   grp.traverse(o=>{if(o.isSprite){if(!o.userData.b)o.userData.b=[o.scale.x,o.scale.y];const k=Math.max(.2,Math.min(1.2,cam.position.distanceTo(o.getWorldPosition(v3))/1100));o.scale.set(o.userData.b[0]*k,o.userData.b[1]*k,1)}});
    if(S5.eye){cam.position.set(0,S5.eye,0);cam.lookAt(Math.sin(a)*500,S5.eye+40,-Math.cos(a)*500)}
    else{cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d+S5.cy,Math.cos(a)*Math.cos(e)*d);cam.lookAt(0,S5.cy,0)}
    rd.render(sc,cam)})(0);
@@ -310,7 +311,7 @@ function draw(d,t,f,o,cls){
   const zh=z?z[0]:0,ry=Y(zh)+rh*vs;s.myEye=ry+6;
   if(z&&Y(zh)>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(6,6,Y(zh),10),new THREE.MeshLambertMaterial({color:0x475569}));p.position.y=Y(zh)/2;g.add(p)}
   const me=new THREE.Mesh(new THREE.CylinderGeometry(7,7,Math.max(rh*vs,6),12),new THREE.MeshLambertMaterial({color:0xef4444}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
-  const dl=label("Dig",z?Math.round(z[0]+rh)+" m":"terræn ukendt","#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);g.add(dl);
+  const dl=label("Dig",z?Math.round(z[0]+rh)+" m":"terræn ukendt","#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);dl.scale.set(84,23,1);g.add(dl);
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
    const tz=z?z[j+1]:0,base=Y(tz),top=base+DEF*vs,col=CAR[r.k].l;
@@ -398,10 +399,26 @@ function draw(d,t,f,o,cls){
   if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">Kortet eller mastedata kunne ikke indlæses.</div>';return}
   m=new maplibregl.Map({container:"v4",style:"https://tiles.openfreemap.org/styles/liberty",center:[10.6,56.1],zoom:6.5,pitch:60,maxPitch:85,attributionControl:{compact:true}});
   m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  const gc=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:false});
+  m.addControl(gc,"top-right");
+  gc.on("geolocate",p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true));
+  gc.on("error",e=>msg("Kunne ikke hente placering: "+e.message));
   m.on("load",()=>{m.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":3,"line-opacity":.9}});draw()});
   m.on("click",e=>setHere(e.lngLat.lat,e.lngLat.lng,null));
  }
  window.loc4=function(){init();if(m)setTimeout(()=>m.resize(),50)};
+ async function find(){
+  const q=$("adr").value.trim();if(!q)return;msg("Søger…");
+  try{
+   const r=await fetch("https://photon.komoot.io/api/?limit=1&bbox=7.9,54.5,15.3,57.8&q="+encodeURIComponent(q));
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   const f=(await r.json()).features[0];
+   if(!f){msg("Ingen adresse fundet i Danmark.");return}
+   init();const c=f.geometry.coordinates,p=f.properties;
+   setHere(c[1],c[0],null);msg("Valgt: "+[p.name,p.street&&(p.street+" "+(p.housenumber||"")),p.postcode,p.city].filter(Boolean).join(", "));
+  }catch(e){msg("Søgning kunne ikke udføres ("+e.message+").")}
+ }
+ $("adrb").onclick=find;$("adr").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
  $("gps").onclick=()=>{if(!navigator.geolocation){msg("Placering understøttes ikke.");return}msg("Henter placering…");
   navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>msg("Kunne ikke hente placering: "+e.message+". Klik i stedet på kortet."),{enableHighAccuracy:true,timeout:15000})};
 })();
