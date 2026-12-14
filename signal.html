@@ -189,17 +189,17 @@ function draw(d,t,f,o,cls){
   const wc=t==="N"?0xc084fc:0x60a5fa;
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:wc,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(tx,155,0);r.rotation.y=Math.PI/2;r.userData.max=Math.max(150,L);grp.add(r);rings.push(r)}
   // signal beam (cone from mast to router)
-  const A=new THREE.Vector3(tx,155,0),Bp=new THREE.Vector3(hx-21,20,0),len=A.distanceTo(Bp),R=Math.min(40,10+len*.05);
-  const seg=(u1,u2,op,c,w=1)=>{const p1=A.clone().lerp(Bp,u1),p2=A.clone().lerp(Bp,u2),dir=p2.clone().sub(p1),l=dir.length();const m=new THREE.Mesh(new THREE.CylinderGeometry((2+(R-2)*u2)*w,(2+(R-2)*u1)*w,l,24,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color(c),transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)};
-  const pen=last[4]||0,k=Math.max(.06,Math.pow(10,-pen/20)),u0=((tx+hx)/2-tx)/(hx-21-tx);
-  if(o==0)seg(0,1,.4,col);else{const c2=new THREE.Color(col).lerp(new THREE.Color(0xef4444),1-k);seg(0,u0,.4,col);seg(u0,1,Math.max(.12,.4*k),c2,.45+.55*k)}
-  const nb=$("n3");if(nb)nb.textContent=o==0?"Gul stråle: frit udsyn, ingen dæmpning.":"Gul stråle: stærk før forhindringen, svagere efter (−"+pen+" dB). Orange mast: frit udsyn, men længere væk (svagere pga. afstand).";
+  const A=new THREE.Vector3(tx,155,0),Bp=new THREE.Vector3(hx-21,20,0),len=A.distanceTo(Bp),REF=60;
+  const beam=(P,Q,wu,pen)=>{const n=16,tot=P.distanceTo(Q),Rr=Math.min(40,10+tot*.05);for(let i=0;i<n;i++){const u1=i/n,u2=(i+1)/n,um=(u1+u2)/2,p1=P.clone().lerp(Q,u1),p2=P.clone().lerp(Q,u2),dir=p2.clone().sub(p1),l=dir.length();const db=20*Math.log10(Math.max(tot*um,REF)/REF)+(wu!=null&&um>wu?pen:0),s=Math.pow(10,-db/20),q=Math.min(1,db/40);const m=new THREE.Mesh(new THREE.CylinderGeometry(2+(Rr-2)*u2,2+(Rr-2)*u1,l,16,1,true),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL((1-q)*.33,.9,.55),transparent:true,opacity:.12+.4*Math.min(1,s*2.2),side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)}};
+  const pen=o==0?0:(last[4]||0),u0=((tx+hx)/2-tx)/(hx-21-tx);
+  beam(A,Bp,o==0?null:u0,pen);
+  const dd=20*Math.log10(Math.max(len,REF)/REF),bar=(db,c)=>`<span style="display:inline-block;width:160px;height:10px;background:#334155;vertical-align:middle"><span style="display:block;width:${Math.max(3,Math.min(100,100*Math.pow(10,-db/20))).toFixed(0)}%;height:10px;background:${c}"></span></span>`;
+  const nb=$("n3");if(nb)nb.innerHTML=`<b>Gul/rød mast:</b> afstand −${dd.toFixed(0)} dB ${bar(dd,"#4ade80")}<br>`+(o==0?"ingen forhindring":`+ forhindring −${pen} dB ${bar(dd+pen,"#ef4444")} → i alt −${(dd+pen).toFixed(0)} dB`)+`<br><b>Orange mast:</b> frit udsyn, men længere væk, så mere afstandstab. Farven går fra grøn til rød, jo svagere signalet er.`;
   // second mast on the far side of the house (alternative, shown grey)
   const t2=hx+230;
   const tw2=new THREE.Mesh(new THREE.CylinderGeometry(3,7,150,8),new THREE.MeshLambertMaterial({color:0x94a3b8}));tw2.position.set(t2,75,0);grp.add(tw2);box(18,12,18,t2,155,0,0xe2e8f0);
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.96,1,64),new THREE.MeshBasicMaterial({color:0xfb923c,transparent:true,side:THREE.DoubleSide,depthWrite:false}));r.position.set(t2,155,0);r.rotation.y=Math.PI/2;r.userData.max=230;grp.add(r);rings.push(r)}
-  {const A2=new THREE.Vector3(t2,155,0),B2=new THREE.Vector3(hx+21,20,0),l2=A2.distanceTo(B2),ex=20*Math.log10(l2/len),k2=Math.max(.15,1-ex/40),R2=Math.min(40,10+l2*.05);
-   for(let i=0;i<2;i++){const u1=i*.5,u2=u1+.5,p1=A2.clone().lerp(B2,u1),p2=A2.clone().lerp(B2,u2),dir=p2.clone().sub(p1),l=dir.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(2+(R2-2)*u2,2+(R2-2)*u1,l,24,1,true),new THREE.MeshBasicMaterial({color:0xfb923c,transparent:true,opacity:.28*k2*(i?.8:1),side:THREE.DoubleSide,depthWrite:false}));m.position.copy(p1.clone().add(p2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m)}
+  {const A2=new THREE.Vector3(t2,155,0),B2=new THREE.Vector3(hx+21,20,0);beam(A2,B2,null,0);
    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([A2,B2]),new THREE.LineBasicMaterial({color:0xfb923c}));grp.add(l)}
   // router house
   house(hx,0,40,40,40,0x94a3b8,0x7f1d1d);box(10,6,2,hx-21,20,0,0x22c55e);
