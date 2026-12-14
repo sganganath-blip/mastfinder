@@ -91,6 +91,7 @@ const fd=m=>m<1000?Math.round(m)+" m":(m/1000).toLocaleString("da-DK",{maximumFr
 const card=b=>CARD[Math.round(b/22.5)%16];
 const dial=(b,c)=>`<svg viewBox="-40 -40 80 80" width="60" height="60" class="dl" data-b="${b}"><circle r="36" fill="#0a1424" stroke="#2a3b5c" stroke-width="2"/>${[0,90,180,270].map(a=>`<line x1="0" y1="-36" x2="0" y2="-30" stroke="#5b6f93" stroke-width="2" transform="rotate(${a})"/>`).join("")}<text y="-18" text-anchor="middle" font-size="10" fill="#8ea0bd" font-weight="700">N</text><g transform="rotate(${b})"><polygon points="0,-30 6,2 0,-3 -6,2" fill="${c}"/><polygon points="0,30 4,2 0,-3 -4,2" fill="#3a4a6a"/></g><circle r="3" fill="#fff"/></svg>`;
 
+const MAXD=20000;
 function nearest(lat,lon){
   const res=[];
   for(let k=0;k<3;k++){
@@ -99,7 +100,7 @@ function nearest(lat,lon){
     const near=(f,n)=>{const o=[];for(const t of TW){if(t[2]!==k||!f(t))continue;const d=dist(lat,lon,t[0],t[1]);if(o.length<n||d<o[n-1].d){o.push({t,d});o.sort((x,y)=>x.d-y.d);if(o.length>n)o.pop()}}return o};
     if(MODE==="fb"){const a=near(t=>t[4],1),b=near(t=>t[3]&&!t[4],1);a.forEach(x=>best.push(x));b.forEach(x=>best.push({...x,fb:true}))}
     else best.push(...near(MODE==="5g"?t=>t[4]:()=>true,2));
-    best.forEach((x,i)=>res.push({k,i,fb:x.fb,t:x.t,d:x.d,b:brg(lat,lon,x.t[0],x.t[1]),r:brg(x.t[0],x.t[1],lat,lon)}));
+    best.filter(x=>x.d<=MAXD).forEach((x,i)=>res.push({k,i,fb:x.fb,t:x.t,d:x.d,b:brg(lat,lon,x.t[0],x.t[1]),r:brg(x.t[0],x.t[1],lat,lon)}));
   }
   // Estimates (not measured): while a gap between neighbouring masts exceeds GAP degrees,
   // add the nearest mast in the middle half of that gap (max EXTRA_MAX extra masts)
@@ -138,7 +139,8 @@ function pick(lat,lon,label,live){
   L.marker([lat,lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000}).addTo(layer);
   const out=document.getElementById("out");
   let h=`<div id="aim"></div><div class="pt"><b>Valgt punkt</b>${label?" · "+esc(label):""}<br>${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
-  if(!res.length)h+='<div class="hint">Ingen selskaber valgt – slå mindst ét til ovenfor.</div>';
+  if(!res.length)h+='<div class="hint">Ingen master inden for 20 km med de valgte filtre (eller intet selskab valgt). Prøv "Alle master".</div>';
+  else{const miss=CAR.map((c,k)=>on[k]&&!res.some(r=>r.k===k)?c.n:"").filter(Boolean);if(miss.length)h+='<div class="hint">Ingen mast inden for 20 km: '+miss.join(", ")+'. Længere væk vises ikke (data kan mangle).</div>'}
   res.forEach((r,n)=>{
     const c=CAR[r.k].l,t=r.t;
     pts.push([t[0],t[1]]);
