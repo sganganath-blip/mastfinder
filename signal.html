@@ -36,9 +36,9 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 <div><label>Hvad er der imellem?</label><select id="o">
 <option value="0">Frit udsyn</option><option value="1">Træer</option><option value="2" selected>Murvæg / indendørs</option><option value="3">Bygning + indendørs</option></select></div>
 </div>
-<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D</button> <button id="m4" class="mb">Dit sted 3D</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span></span></div>
+<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D (læring)</button> <button id="m4" class="mb">3D (dit sted)</button> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
-<div id="h4" style="display:none;margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <span id="st"></span><br>Eller klik på kortet for at vælge et sted. Linjerne viser de nærmeste master (farve = selskab). Bygninger er fra OpenStreetMap (ikke alle har højde). Dette er et overblik over masterne omkring dig, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
+<div id="h4" style="display:none;margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <span id="st"></span><div id="inf4"></div><br>Eller klik på kortet for at vælge et sted. Linjerne viser de nærmeste master (farve = selskab). Bygninger er fra OpenStreetMap (ikke alle har højde). Dette er et overblik over masterne omkring dig, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
 <div id="v4" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden"></div>
 <div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
 <div class="row">
@@ -223,14 +223,35 @@ function draw(d,t,f,o,cls){
  const fd=x=>x<1000?Math.round(x)+" m":(x/1000).toFixed(1)+" km";
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function msg(t){$("st").textContent=t}
+ const DEF=25;
+ let tok=0;
+ async function elev(here,sel){
+  const my=++tok,box=$("inf4");
+  box.innerHTML='<span class="s">Henter terrænhøjde…</span>';
+  const pts=[[here.lat,here.lon]].concat(sel.map(r=>[r.t[0],r.t[1]]));
+  let z;
+  try{
+   const r=await fetch("https://api.open-meteo.com/v1/elevation?latitude="+pts.map(p=>p[0].toFixed(5)).join(",")+"&longitude="+pts.map(p=>p[1].toFixed(5)).join(","));
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   z=(await r.json()).elevation;if(!z||z.length!==pts.length)throw new Error("uventet svar");
+  }catch(e){if(my===tok)box.innerHTML='<span class="s">Terrænhøjde kunne ikke hentes ('+esc(e.message)+'). Prøv igen senere.</span>';return}
+  if(my!==tok)return;
+  const rh=parseFloat($("rh").value)||0;
+  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m o. havet)</th><th>Antaget højde</th><th>Top (m o. havet)</th><th>Kilde</th></tr>';
+  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td>terrænmodel + din routerhøjde</td></tr>';
+  sel.forEach((r,j)=>{h+='<tr><td><span style="color:'+CAR[r.k].l+'">●</span> '+esc(CAR[r.k].n)+' '+(r.i+1)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td>standardantagelse (ukendt)</td></tr>'});
+  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse og vises derfor som estimat, ikke som målt værdi. Ikke en prognose for signal eller fri sigtelinje.</div>';
+  box.innerHTML=h;
+ }
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
-  const best=[[],[],[]];
+  const best=[[],[],[]],sel=[];
   window.TOWERS.forEach(t=>{const d=D(here.lat,here.lon,t[0],t[1]);const a=best[t[2]];if(a)a.push({t,d})});
   const feats=[],pts=[[here.lon,here.lat]];
   const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
   mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
   best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>{
+   sel.push({t:r.t,d:r.d,k,i});
    const t=r.t,b=Math.round(B(here.lat,here.lon,t[0],t[1]));
    const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px solid #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=i+1;
    const g=t[4]?"5G":(t[3]?"4G":"?");
@@ -242,8 +263,9 @@ function draw(d,t,f,o,cls){
   const src=m.getSource("ln");if(src)src.setData({type:"FeatureCollection",features:feats});
   const bb=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
   m.fitBounds(bb,{padding:60,pitch:60,maxZoom:17,duration:800});
+  elev(here,sel);
  }
- function setHere(lat,lon,alt){here={lat,lon};msg(alt!=null?`Højde fra telefonen: ca. ${Math.round(alt)} m (unøjagtig, ofte ±10–50 m)`:"Telefonen gav ingen højde.");draw()}
+ function setHere(lat,lon,alt,gps){here={lat,lon};msg(alt!=null?`Højde fra telefonen: ca. ${Math.round(alt)} m (unøjagtig, ofte ±10–50 m)`:(gps?"Telefonen gav ingen højde.":""));draw()}
  function init(){
   if(m)return;
   if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">Kortet eller mastedata kunne ikke indlæses.</div>';return}
@@ -254,6 +276,6 @@ function draw(d,t,f,o,cls){
  }
  window.loc4=function(){init();if(m)setTimeout(()=>m.resize(),50)};
  $("gps").onclick=()=>{if(!navigator.geolocation){msg("Placering understøttes ikke.");return}msg("Henter placering…");
-  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude),e=>msg("Kunne ikke hente placering: "+e.message+". Klik i stedet på kortet."),{enableHighAccuracy:true,timeout:15000})};
+  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>msg("Kunne ikke hente placering: "+e.message+". Klik i stedet på kortet."),{enableHighAccuracy:true,timeout:15000})};
 })();
 </script></body></html>
