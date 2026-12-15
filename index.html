@@ -92,7 +92,7 @@ const GAP=90,EXTRA_MAX=4;
 const RAD=Math.PI/180,R=6371008.8;
 const CARD=T(["N","NNØ","NØ","ØNØ","Ø","ØSØ","SØ","SSØ","S","SSV","SV","VSV","V","VNV","NV","NNV"],["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]);
 const map=L.map("map",{zoomControl:true}).setView([56.1,10.6],7);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
 let layer=L.layerGroup().addTo(map),here=null;
 
 function dist(a,b,c,d){const p=(c-a)*RAD,l=(d-b)*RAD,x=Math.sin(p/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(l/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
