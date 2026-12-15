@@ -77,7 +77,9 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   if(!Z||!CUR)return;
   BK=(BL&&BL!=="far")?analyze():null;
   const bs=m.getSource("blk");
-  if(bs){const fs=[],seen=new Set();(BK||[]).forEach(a=>a.forEach(e=>{if(!e.blocking||seen.has(e.b))return;seen.add(e.b);fs.push({type:"Feature",properties:{h:e.b.h,c:e.b.h===5?"#f59e0b":"#dc2626"},geometry:{type:"Polygon",coordinates:[e.b.ring]}})}));bs.setData({type:"FeatureCollection",features:fs})}
+  if(bs){const fs=[],seen=new Set();
+   if(BL&&BL!=="far"){const own=BL.find(b=>inPoly(CUR.here.lon,CUR.here.lat,b.ring));if(own){seen.add(own);fs.push({type:"Feature",properties:{h:own.h,c:"#38bdf8"},geometry:{type:"Polygon",coordinates:[own.ring]}})}}
+   (BK||[]).forEach(a=>a.forEach(e=>{if(!e.blocking||seen.has(e.b))return;seen.add(e.b);fs.push({type:"Feature",properties:{h:e.b.h,c:e.b.h===5?"#f59e0b":"#dc2626"},geometry:{type:"Polygon",coordinates:[e.b.ring]}})}));bs.setData({type:"FeatureCollection",features:fs})}
   build5(CUR.here,CUR.sel,Z);
   table();
  }
@@ -148,6 +150,18 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(e.zt);g.add(mesh);e.b.mesh=mesh;
     if(e.blocking){const tl=label("≈"+Math.round(e.b.h)+" m",e.b.h===5?"usikker":"i vejen",e.b.h===5?"#f59e0b":"#ef4444");tl.scale.set(84,23,1);let cx=0,cy=0;e.b.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=e.b.ring.length;cy/=e.b.ring.length;tl.position.set((cx-here.lon)*kx,Y(e.zt)+e.b.h*vs+14,-(cy-here.lat)*ky);g.add(tl)}
    }));
+  }
+  if(BL&&BL!=="far"&&z){
+   const own=BL.find(b=>inPoly(here.lon,here.lat,b.ring));
+   if(own){
+    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc;
+    const sh=new THREE.Shape(own.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
+    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:own.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:.6}));
+    mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(z[0]);g.add(mesh);
+    const tl=label("Din bygning ≈"+Math.round(own.h)+" m",own.h===5?"højde usikker":"ca.","#38bdf8");tl.scale.set(110,31,1);
+    let cx=0,cy=0;own.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=own.ring.length;cy/=own.ring.length;
+    tl.position.set((cx-here.lon)*kx,Y(z[0])+own.h*vs+16,-(cy-here.lat)*ky);g.add(tl);
+   }
   }
   s.cy=z?Math.max(30,(Math.max(...z)-zmin)*vs/2+30):30;
   const note=z?"Alle højder er i meter over havet. Højde forstørret ca. ×"+Math.round(ex)+" (ellers ville masterne ikke kunne ses)":"Terrænhøjde ikke hentet endnu – højder vises ikke";
