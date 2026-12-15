@@ -25,7 +25,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </head><body><script src="nav.js"></script><div class="w">
 <h1>Dit sted: master og bygninger i 3D</h1>
 <div class="s">Vælg et sted, så vises de nærmeste master i deres rigtige retning og afstand, og bygninger imellem. Et overblik, ikke en signalprognose.</div>
-<div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" style="width:220px"> <button id="adrb" class="mb">Søg</button> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <button class="mb" onclick="cam5('side')">Side</button> <button class="mb" onclick="cam5('top')">Oppefra</button> <button class="mb" onclick="cam5('me')">Fra dig</button> <span id="st"></span><div id="inf4"></div><br>Brug din placering eller klik på det lille kort for at vælge et sted. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
+<div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" style="width:220px"> <button id="adrb" class="mb">Søg</button> <label style="display:inline">Etage: <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> (0 = stue)</label> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <button class="mb" onclick="cam5('side')">Side</button> <button class="mb" onclick="cam5('top')">Oppefra</button> <button class="mb" onclick="cam5('me')">Fra dig</button> <span id="st"></span><div id="inf4"></div><br>Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
 <div id="v4" style="width:100%;height:240px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden"></div>
 <div id="v5" style="width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div><div id="n5" class="s"></div>
 </div>
@@ -256,7 +256,8 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  }
  $("adrb").onclick=find;$("adr").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
  $("gps").onclick=()=>{if(!navigator.geolocation){msg("Placering understøttes ikke.");return}msg("Henter placering…");
-  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>msg("Kunne ikke hente placering: "+e.message+". Klik i stedet på kortet."),{enableHighAccuracy:true,timeout:15000})};
+  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>{msg("Kunne ikke finde din placering ("+e.message+"). Skriv din adresse i søgefeltet, eller tryk på kortet, hvor du er.");$("adr").focus()},{enableHighAccuracy:true,timeout:15000})};
+ $("fl").addEventListener("change",()=>{const f=Math.max(0,parseInt($("fl").value)||0);$("rh").value=f*3+2;$("rh").dispatchEvent(new Event("change"))});
 })();
 window.addEventListener("load",()=>window.loc4());
 </script></body></html>
