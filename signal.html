@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="da"><head><script src="i18n.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Afstand eller frit udsyn? – 4G/5G</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
 <style>
@@ -25,27 +25,27 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 .mb{background:#111a2e;color:#e5e7eb;border:1px solid #243049;border-radius:6px;padding:5px 14px;cursor:pointer}.mb.on{background:#2563eb;border-color:#2563eb}
 .wv{fill:none;stroke-width:2;animation:w 2.4s linear infinite}
 </style></head><body><script src="nav.js"></script><div class="w">
-<h1>Afstand eller frit udsyn? Hvad betyder mest for 4G/5G</h1>
-<div class="s">Skematisk billede. Fri-rum-dæmpning er fysik; forhindringer og hastigheder er illustrative modelværdier (ikke målt, se noten nederst).</div>
+<h1 data-en="Distance or clear line of sight? What matters most for 4G/5G">Afstand eller frit udsyn? Hvad betyder mest for 4G/5G</h1>
+<div class="s" data-en="Schematic picture. Free-space loss is physics; obstacles and speeds are illustrative model values (not measured, see the note at the bottom).">Skematisk billede. Fri-rum-dæmpning er fysik; forhindringer og hastigheder er illustrative modelværdier (ikke målt, se noten nederst).</div>
 <div class="ctl" id="ctl">
-<div><label>Afstand til mast: <b id="dv"></b></label><input id="d" type="range" min="0.1" max="10" step="0.1" value="1"></div>
-<div><label>Type og bånd</label><select id="f">
-<option value="L700">4G LTE · 700 MHz</option><option value="L1800" selected>4G LTE · 1800 MHz</option><option value="L2600">4G LTE · 2600 MHz</option>
+<div><label><span data-en="Distance to mast:">Afstand til mast:</span> <b id="dv"></b></label><input id="d" type="range" min="0.1" max="10" step="0.1" value="1"></div>
+<div><label data-en="Type and band">Type og bånd</label><select id="f">
+<option value="L700" data-en="4G LTE · 700 MHz">4G LTE · 700 MHz</option><option value="L1800" selected>4G LTE · 1800 MHz</option><option value="L2600">4G LTE · 2600 MHz</option>
 <option value="N700">5G · 700 MHz</option><option value="N3500">5G · 3500 MHz</option></select></div>
-<div><label>Hvad er der imellem?</label><select id="o">
-<option value="0">Frit udsyn</option><option value="1">Træer</option><option value="2" selected>Murvæg / indendørs</option><option value="3">Bygning + indendørs</option></select></div>
+<div><label data-en="What is in between?">Hvad er der imellem?</label><select id="o">
+<option value="0" data-en="Clear line of sight">Frit udsyn</option><option value="1" data-en="Trees">Træer</option><option value="2" selected data-en="Brick wall / indoors">Murvæg / indendørs</option><option value="3" data-en="Building + indoors">Bygning + indendørs</option></select></div>
 </div>
-<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb">3D (læring)</button> <a class="mb" href="sted.html" style="text-decoration:none;display:inline-block">3D (dit sted) →</a> <span id="h3" style="display:none"><button class="mb" onclick="cam3('side')">Side</button> <button class="mb" onclick="cam3('mast')">Fra masten</button> <button class="mb" onclick="cam3('router')">Fra routeren</button> <button class="mb" onclick="cam3('top')">Oppefra</button> <span class="s">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span><br><span id="n3" class="s"></span></span></div>
+<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb" data-en="3D (learning)">3D (læring)</button> <a class="mb" href="sted.html" style="text-decoration:none;display:inline-block" data-en="3D (your place) →">3D (dit sted) →</a> <span id="h3" style="display:none"><span class="s" data-en="Drag to rotate, wheel/pinch to zoom. Blue/purple rings = main mast, orange rings = alternative mast. Both transmit.">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span><br><span id="n3" class="s"></span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
 <div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
 <div class="row">
-<div class="k"><small>Total dæmpning</small><br><b id="L"></b><div class="bar"><i id="Lb"></i></div><small id="Ld"></small></div>
-<div class="k"><small>Skønnet download</small><br><b id="dn"></b><div class="bar"><i id="dnb" style="background:#60a5fa"></i></div></div>
-<div class="k"><small>Skønnet upload</small><br><b id="up"></b><div class="bar"><i id="upb" style="background:#c084fc"></i></div></div>
+<div class="k"><small data-en="Total attenuation">Total dæmpning</small><br><b id="L"></b><div class="bar"><i id="Lb"></i></div><small id="Ld"></small></div>
+<div class="k"><small data-en="Estimated download">Skønnet download</small><br><b id="dn"></b><div class="bar"><i id="dnb" style="background:#60a5fa"></i></div></div>
+<div class="k"><small data-en="Estimated upload">Skønnet upload</small><br><b id="up"></b><div class="bar"><i id="upb" style="background:#c084fc"></i></div></div>
 </div>
-<table><tr><th>Én væg svarer til afstand ×</th><th>700 MHz</th><th>1800 MHz</th><th>2600 MHz</th><th>3500 MHz</th></tr>
-<tr><td>(10 / 14 / 17 / 22 dB) – øvre overslag</td><td>≈ 3×</td><td>≈ 5×</td><td>≈ 7×</td><td>≈ 12×</td></tr></table>
-<div class="n" style="font-size:13px;color:#cbd5e1">
+<table><tr><th data-en="One wall equals distance ×">Én væg svarer til afstand ×</th><th>700 MHz</th><th>1800 MHz</th><th>2600 MHz</th><th>3500 MHz</th></tr>
+<tr><td data-en="(10 / 14 / 17 / 22 dB) – upper estimate">(10 / 14 / 17 / 22 dB) – øvre overslag</td><td>≈ 3×</td><td>≈ 5×</td><td>≈ 7×</td><td>≈ 12×</td></tr></table>
+<div class="n" id="sec" style="font-size:13px;color:#cbd5e1">
 <h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">1. Frekvensbånd: 4G (LTE) og 5G</h2>
 Lave frekvenser går langt og gennem vægge, men har mindre kapacitet. Høje frekvenser er hurtigere, men kortere og dårligere gennem vægge. 5G bruger både lave bånd (fx 700 MHz) og højere (fx 3500 MHz).
 <table>
@@ -83,12 +83,59 @@ Routerens statusside viser typisk RSRP, RSRQ og SINR. Tommelfingerregel (HiCellT
 4. Tilføj en udendørs antenne, hvis RSRP er under ca. −100 dBm indendørs.<br>
 <span style="font-size:11px">Rækkefølgen er en praktisk tommelfingerregel, ikke en måling for dit hjem.</span>
 </div>
-<div class="n">
+<div class="n" id="notes">
 Dansk baseline (Opensignal, feb. 2026): 5G download 229–287 Mbit/s, upload 28–36; samlet download 103–119, upload 15–20 Mbit/s. Annoncerede maksimum (YouSee/Telmore m.fl.): 5G op til 950–1000/90–200, 4G ca. 71/43.<br>
 Skønnet hastighed her er en illustrativ model – IKKE en måling. Antagelser (ikke fra kilder): download falder lineært fra 92 til 128 dB; upload falder hurtigere (fra 92 til 122 dB, fordi routeren kun sender med ca. 23 dBm – 6 dB-forskellen er mit skøn); loftet pr. bånd er Opensignal-gennemsnit (4G 1800/2600: 119/20, 5G 3500: 287/36), mens 700 MHz-loftet (80/15) er mit skøn; forhindringsdæmpning er typiske lærebogsværdier. Fri-rum-formlen er fysik, men i byer falder signalet hurtigere end fri-rum, så virkelige tal er normalt lavere – især for 5G 3500 MHz over få km (dér er modellen for optimistisk), og "væg = N× afstand" er et øvre overslag. Mastehøjde, retning og effekt findes ikke i data, og om en bestemt væg blokerer en bestemt mast kan kun måles på stedet (RSRP/SINR i routeren).<br>
 Regel: 5G på 3500 MHz mister mest bag en væg – en mast 300 m væk bag en væg kan give dårligere signal end en 3 km væk med frit udsyn. Lave bånd (700/800 MHz) tåler vægge bedst.<br>
 Bemærk: en 4G/5G-router vælger som standard selv mast og bånd og falder tilbage til 4G, hvis 5G er for svag (som i modellen ovenfor). Mange (ikke alle) routere kan også tunes manuelt, fx låses til ét bånd eller en bestemt mast, eller sættes til kun 4G eller 5G, hvis det giver en mere stabil forbindelse – det afhænger af routermodel og indstillinger. Routeren kan ikke flytte sig eller vende antennen; placering ved et vindue og evt. en udendørs antenne gør stadig forskellen. Hvad lejede/udlånte routere fra en bestemt udbyder tillader, er ikke undersøgt her.
 </div></div>
+<script>
+I18N.apply();document.title=T("Afstand eller frit udsyn? – 4G/5G","Distance or clear line of sight? – 4G/5G");
+if(LANG==="en"){
+document.getElementById("sec").innerHTML=`
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">1. Frequency bands: 4G (LTE) and 5G</h2>
+Low frequencies travel far and through walls, but have less capacity. High frequencies are faster, but shorter-range and worse through walls. 5G uses both low bands (e.g. 700 MHz) and higher ones (e.g. 3500 MHz).
+<table>
+<tr><th>Band</th><th>Range</th><th>Through walls</th><th>Speed</th><th>Used in DK (per third parties)</th></tr>
+<tr><td>700 MHz</td><td>Very long</td><td>Best</td><td>Low–medium</td><td>4G and 5G (n28)</td></tr>
+<tr><td>800 / 900 MHz</td><td>Long</td><td>Good</td><td>Low–medium</td><td>4G</td></tr>
+<tr><td>1800 MHz</td><td>Medium</td><td>Medium</td><td>Medium</td><td>4G</td></tr>
+<tr><td>2100 MHz</td><td>Medium</td><td>Medium</td><td>Medium–high</td><td>4G, 5G</td></tr>
+<tr><td>2600 MHz</td><td>Shorter</td><td>Weaker</td><td>High</td><td>4G</td></tr>
+<tr><td>3400–3800 MHz</td><td>Short</td><td>Worst</td><td>Highest</td><td>5G (n78)</td></tr>
+</table>
+<span style="font-size:11px">Range, walls and speed are general radio physics, shown qualitatively. Danish bands: Spectrum Tracker and Kingtone (third-party sites, not the Danish Energy Agency); which operator uses which band where has not been investigated here.</span>
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">2. What the router does by itself, and what you can tune</h2>
+<b>By itself:</b> picks the mast and band and falls back from 5G to 4G when 5G is too weak.<br>
+<b>Can be tuned (depends on model; many, not all):</b> lock to one band, lock to a specific mast, 4G only or 5G only, and connect an outdoor antenna. A router rented/lent by an operator may be locked; this has not been investigated here.<br>
+<b>Never automatic:</b> moving the router or turning the antenna.
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">3. How to measure the signal</h2>
+The router's status page typically shows RSRP, RSRQ and SINR. Rule of thumb (HiCellTek, a vendor site; limits vary between manufacturers):
+<table>
+<tr><th>Quality</th><th>RSRP (dBm)</th><th>SINR (dB)</th></tr>
+<tr><td>Excellent</td><td>≥ −80</td><td>≥ 20</td></tr>
+<tr><td>Good</td><td>−80 to −90</td><td>13 to 20</td></tr>
+<tr><td>Fair</td><td>−90 to −100</td><td>0 to 13</td></tr>
+<tr><td>Poor</td><td>−100 to −110</td><td>&lt; 0</td></tr>
+<tr><td>Very low</td><td>&lt; −110</td><td>–</td></tr>
+</table>
+<b>RSRP</b> = signal strength. <b>SINR</b> = signal relative to noise and interference; it often decides the speed most.
+
+<h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">4. What should I do first?</h2>
+1. Move the router to a window or higher up, and measure again.<br>
+2. Try locking to a lower band (e.g. 700/800 MHz) if the router can, and only if 5G 3500 is weak indoors.<br>
+3. Try another mast or another operator if RSRP is good but SINR is poor.<br>
+4. Add an outdoor antenna if RSRP is below about −100 dBm indoors.<br>
+<span style="font-size:11px">The order is a practical rule of thumb, not a measurement for your home.</span>`;
+document.getElementById("notes").innerHTML=`
+Danish baseline (Opensignal, Feb 2026): 5G download 229–287 Mbit/s, upload 28–36; overall download 103–119, upload 15–20 Mbit/s. Advertised maximums (YouSee/Telmore etc.): 5G up to 950–1000/90–200, 4G about 71/43.<br>
+The estimated speed here is an illustrative model – NOT a measurement. Assumptions (not from sources): download falls linearly from 92 to 128 dB; upload falls faster (from 92 to 122 dB, because the router only transmits at about 23 dBm – the 6 dB difference is my estimate); the cap per band is the Opensignal average (4G 1800/2600: 119/20, 5G 3500: 287/36), while the 700 MHz cap (80/15) is my estimate; obstacle attenuation uses typical textbook values. The free-space formula is physics, but in cities the signal falls faster than free space, so real figures are usually lower – especially for 5G 3500 MHz over a few km (there the model is too optimistic), and "wall = N× distance" is an upper estimate. Mast height, direction and power are not in the data, and whether a particular wall blocks a particular mast can only be measured on site (RSRP/SINR in the router).<br>
+Rule: 5G at 3500 MHz loses the most behind a wall – a mast 300 m away behind a wall can give a worse signal than one 3 km away with clear line of sight. Low bands (700/800 MHz) cope best with walls.<br>
+Note: a 4G/5G router by default picks the mast and band itself and falls back to 4G if 5G is too weak (as in the model above). Many (not all) routers can also be tuned manually, e.g. locked to one band or a specific mast, or set to 4G only or 5G only, if that gives a more stable connection – it depends on the router model and settings. The router cannot move or turn the antenna; placement at a window and possibly an outdoor antenna still make the difference. What rented/lent routers from a specific operator allow has not been investigated here.`;
+}
+</script>
 <script>
 const $=i=>document.getElementById(i);
 const MHz={L700:700,L1800:1800,L2600:2600,N700:700,N3500:3500};
@@ -100,11 +147,11 @@ function upd(){
  $("dv").textContent=d.toFixed(1)+" km";
  const fs=32.44+20*Math.log10(d)+20*Math.log10(f),pen=PEN[f][o],L=fs+pen;
  let r=rate(k,L),note="";
- if(k==="N3500"){const L2=32.44+20*Math.log10(d)+20*Math.log10(1800)+PEN[1800][o],a=rate("L1800",L2);if(a.d>r.d||a.u>r.u){r={q:Math.max(a.q,r.q),d:Math.max(a.d,r.d),u:Math.max(a.u,r.u)};note=" · 5G for svag, falder tilbage til 4G (1800 MHz)"}}
+ if(k==="N3500"){const L2=32.44+20*Math.log10(d)+20*Math.log10(1800)+PEN[1800][o],a=rate("L1800",L2);if(a.d>r.d||a.u>r.u){r={q:Math.max(a.q,r.q),d:Math.max(a.d,r.d),u:Math.max(a.u,r.u)};note=T(" · 5G for svag, falder tilbage til 4G (1800 MHz)"," · 5G too weak, falls back to 4G (1800 MHz)")}}
  const q=r.q,dn=r.d,up=r.u;
  const cls=q>.66?"g":q>.33?"y":"r";
  $("L").textContent=L.toFixed(0)+" dB";$("L").className=cls;
- $("Ld").textContent="fri-rum "+fs.toFixed(0)+" + forhindring "+pen+note;
+ $("Ld").textContent=T("fri-rum ","free space ")+fs.toFixed(0)+T(" + forhindring "," + obstacle ")+pen+note;
  $("Lb").style.width=Math.min(100,q*100)+"%";$("Lb").style.background={g:"#4ade80",y:"#facc15",r:"#f87171"}[cls];
  $("dn").textContent="≈ "+Math.round(dn)+" Mbit/s";$("up").textContent="≈ "+Math.round(up)+" Mbit/s";
  $("dnb").style.width=(dn/287*100)+"%";$("upb").style.width=(up/36*100)+"%";
@@ -114,14 +161,14 @@ function draw(d,t,f,o,cls){
  const col={g:"#4ade80",y:"#facc15",r:"#f87171"}[cls],X=130+Math.min(1,(d-.1)/9.9)*600+ (0),gy=270,hx=Math.min(790,X+0);
  let s=`<rect x="0" y="${gy}" width="900" height="60" fill="#14213a"/><line x1="0" y1="${gy}" x2="900" y2="${gy}" stroke="#2a3a5c"/>`;
  // tower
- s+=`<polygon points="62,${gy} 78,${gy} 74,70 66,70" fill="#cbd5e1"/><rect x="58" y="52" width="24" height="20" rx="3" fill="#f8fafc"/><text x="70" y="42" fill="#9fb0cc" font-size="12" text-anchor="middle">Mast ${t==="N"?"5G":"4G"} ${f} MHz</text>`;
+ s+=`<polygon points="62,${gy} 78,${gy} 74,70 66,70" fill="#cbd5e1"/><rect x="58" y="52" width="24" height="20" rx="3" fill="#f8fafc"/><text x="70" y="42" fill="#9fb0cc" font-size="12" text-anchor="middle">${T("Mast","Mast")} ${t==="N"?"5G":"4G"} ${f} MHz</text>`;
  // waves
  for(let i=0;i<4;i++)s+=`<circle class="wv" cx="74" cy="62" r="6" style="--R:${Math.max(120,hx-74)};animation-delay:${-i*.6}s" stroke="${t==="N"?"#c084fc":"#60a5fa"}"/>`;
  // obstruction
  const mx=(74+hx)/2;
  if(o==1)for(let i=0;i<5;i++){const x=mx-40+i*20;s+=`<rect x="${x-2}" y="${gy-30}" width="4" height="30" fill="#78350f"/><ellipse cx="${x}" cy="${gy-42}" rx="14" ry="22" fill="#166534"/>`}
- if(o==2)s+=`<rect x="${mx-8}" y="${gy-120}" width="16" height="120" fill="#b45309"/><text x="${mx}" y="${gy-128}" fill="#fbbf24" font-size="12" text-anchor="middle">væg</text>`;
- if(o==3)s+=`<rect x="${mx-40}" y="${gy-170}" width="80" height="170" fill="#64748b"/><text x="${mx}" y="${gy-178}" fill="#cbd5e1" font-size="12" text-anchor="middle">bygning</text>`;
+ if(o==2)s+=`<rect x="${mx-8}" y="${gy-120}" width="16" height="120" fill="#b45309"/><text x="${mx}" y="${gy-128}" fill="#fbbf24" font-size="12" text-anchor="middle">${T("væg","wall")}</text>`;
+ if(o==3)s+=`<rect x="${mx-40}" y="${gy-170}" width="80" height="170" fill="#64748b"/><text x="${mx}" y="${gy-178}" fill="#cbd5e1" font-size="12" text-anchor="middle">${T("bygning","building")}</text>`;
  // house + router
  s+=`<rect x="${hx-26}" y="${gy-60}" width="52" height="60" fill="#94a3b8"/><polygon points="${hx-32},${gy-60} ${hx},${gy-90} ${hx+32},${gy-60}" fill="#7f1d1d"/><rect x="${hx-8}" y="${gy-44}" width="16" height="8" rx="2" fill="#22c55e"/><text x="${hx}" y="${gy-98}" fill="#9fb0cc" font-size="12" text-anchor="middle">Router</text>`;
  // path
@@ -139,7 +186,7 @@ function draw(d,t,f,o,cls){
  let mode="2d",inited=false,sc,cam,rd,grp,last=[1,"L",2,"#facc15"],az=-0.35,el=0.3,dist=380,rings=[];
  function show(m){mode=m;$("m2").classList.toggle("on",m==="2d");$("m3").classList.toggle("on",m==="3d");
   $("v").style.display=m==="2d"?"block":"none";$("v3").style.display=m==="3d"?"block":"none";$("h3").style.display=m==="3d"?"inline":"none";
-  if(m==="3d"){if(!window.THREE){$("v3").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig). Brug 2D.</div>';return}init();size();build()}}
+  if(m==="3d"){if(!window.THREE){$("v3").innerHTML='<div class="s" style="padding:20px">'+T("3D kunne ikke indlæses (three.js er ikke tilgængelig). Brug 2D.","3D could not be loaded (three.js is not available). Use 2D.")+'</div>';return}init();size();build()}}
  $("m2").onclick=()=>show("2d");$("m3").onclick=()=>show("3d");
  function init(){if(inited)return;inited=true;const el3=$("v3");
   sc=new THREE.Scene();sc.background=new THREE.Color(0x0e1830);
@@ -188,7 +235,7 @@ function draw(d,t,f,o,cls){
   const pen=o==0?0:(last[4]||0),u0=((tx+hx)/2-tx)/(hx-21-tx);
   beam(A,Bp,o==0?null:u0,pen);
   const dd=20*Math.log10(Math.max(len,REF)/REF),bar=(db,c)=>`<span style="display:inline-block;width:160px;height:10px;background:#334155;vertical-align:middle"><span style="display:block;width:${Math.max(3,Math.min(100,100*Math.pow(10,-db/20))).toFixed(0)}%;height:10px;background:${c}"></span></span>`;
-  const nb=$("n3");if(nb)nb.innerHTML=`<b>Gul/rød mast:</b> afstand −${dd.toFixed(0)} dB ${bar(dd,"#4ade80")}<br>`+(o==0?"ingen forhindring":`+ forhindring −${pen} dB ${bar(dd+pen,"#ef4444")} → i alt −${(dd+pen).toFixed(0)} dB`)+`<br><b>Orange mast:</b> frit udsyn, men længere væk, så mere afstandstab. Farven går fra grøn til rød, jo svagere signalet er.`;
+  const nb=$("n3");if(nb)nb.innerHTML=`<b>${T("Gul/rød mast:","Yellow/red mast:")}</b> ${T("afstand","distance")} −${dd.toFixed(0)} dB ${bar(dd,"#4ade80")}<br>`+(o==0?T("ingen forhindring","no obstacle"):`+ ${T("forhindring","obstacle")} −${pen} dB ${bar(dd+pen,"#ef4444")} → ${T("i alt","total")} −${(dd+pen).toFixed(0)} dB`)+`<br><b>${T("Orange mast:","Orange mast:")}</b> ${T("frit udsyn, men længere væk, så mere afstandstab. Farven går fra grøn til rød, jo svagere signalet er.","clear line of sight, but further away, so more distance loss. The colour goes from green to red the weaker the signal is.")}`;
   // second mast on the far side of the house (alternative, shown grey)
   const t2=hx+230;
   const tw2=new THREE.Mesh(new THREE.CylinderGeometry(3,7,150,8),new THREE.MeshLambertMaterial({color:0x94a3b8}));tw2.position.set(t2,75,0);grp.add(tw2);box(18,12,18,t2,155,0,0xe2e8f0);
@@ -208,6 +255,7 @@ function draw(d,t,f,o,cls){
  }
  const PRE={side:[-.35,.3,null],mast:[-1.35,.12,"m"],router:[1.35,.12,"r"],top:[0,1.35,null]};
  window.cam3=function(k){const p=PRE[k];az=p[0];el=p[1];dist=k==="top"?Math.max(500,(grp.userData.c||0)*2.2):Math.max(380,(grp.userData.c||0)*1.6)};
+ if(window.camBar)window.camBar($("v3"),[["side",T("Side","Side")],["mast",T("Fra masten","From mast")],["router",T("Fra routeren","From router")],["top",T("Oppefra","Top")]],window.cam3,()=>mode==="3d");
  window.r3=function(d,t,o,col,pen){last=[d,t,o,col,pen];if(mode==="3d")build()};
  window.addEventListener("load",()=>{});
  upd();show("3d");

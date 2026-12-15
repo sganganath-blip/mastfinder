@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="da"><head><script src="i18n.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dit sted – master og bygninger i 3D</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
 <style>
@@ -23,12 +23,13 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </style>
 </head><body><script src="nav.js"></script><div class="w">
-<h1>Dit sted: master og bygninger i 3D</h1>
-<div class="s">Vælg et sted, så vises de nærmeste master i deres rigtige retning og afstand, og bygninger imellem. Et overblik, ikke en signalprognose.</div>
-<div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" style="width:220px"> <button id="adrb" class="mb">Søg</button> <label style="display:inline">Etage: <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> (0 = stue)</label> <label style="display:inline">Min router: <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> m over terræn</label> <button class="mb" onclick="cam5('side')">Side</button> <button class="mb" onclick="cam5('top')">Oppefra</button> <button class="mb" onclick="cam5('me')">Fra dig</button> <span id="st"></span><div id="inf4"></div><br>Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</div>
+<h1 data-en="Your place: masts and buildings in 3D">Dit sted: master og bygninger i 3D</h1>
+<div class="s" data-en="Choose a place to see the nearest masts in their true direction and distance, and the buildings in between. An overview, not a signal forecast.">Vælg et sted, så vises de nærmeste master i deres rigtige retning og afstand, og bygninger imellem. Et overblik, ikke en signalprognose.</div>
+<div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb" data-en="Use my location">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" data-en-ph="Search address or town…" style="width:220px"> <button id="adrb" class="mb" data-en="Search">Søg</button> <label style="display:inline"><span data-en="Floor:">Etage:</span> <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> <span data-en="(0 = ground floor)">(0 = stue)</span></label> <label style="display:inline"><span data-en="My router:">Min router:</span> <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> <span data-en="m above ground">m over terræn</span></label> <span id="st"></span><div id="inf4"></div><br><span data-en="Use your location, search an address or tap the small map to choose a place. Choose your floor (about 3 m per floor + 2 m) or type the router height yourself. The 3D view shows the nearest masts in their true direction and distance (colour = operator). Heights are exaggerated so they can be seen. This is an overview, <b>not</b> a signal forecast: mast height is not public, so clear line of sight cannot be determined.">Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</span></div>
 <div id="v4" style="width:100%;height:240px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden"></div>
 <div id="v5" style="width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div><div id="n5" class="s"></div>
 </div>
+<script>I18N.apply();document.title=T("Dit sted – master og bygninger i 3D","Your place – masts and buildings in 3D");</script>
 <script>const $=i=>document.getElementById(i);</script>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script src="towers.js"></script>
@@ -106,7 +107,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  function badge(n,t,col){const c=document.createElement("canvas");c.width=192;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(96,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,96,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,96,110);g.fillStyle="#e5e7eb";g.fillText(t,96,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(72,48,1);return s}
  function init5(){
   if(S5)return S5;
-  if(!window.THREE){$("v5").innerHTML='<div class="s" style="padding:20px">3D kunne ikke indlæses (three.js er ikke tilgængelig).</div>';return null}
+  if(!window.THREE){$("v5").innerHTML='<div class="s" style="padding:20px">'+T("3D kunne ikke indlæses (three.js er ikke tilgængelig).","3D could not be loaded (three.js is not available).")+'</div>';return null}
   const el=$("v5"),sc=new THREE.Scene();sc.background=new THREE.Color(0x0e1830);
   const cam=new THREE.PerspectiveCamera(45,2,1,9000),rd=new THREE.WebGLRenderer({antialias:true});
   rd.setPixelRatio(Math.min(2,devicePixelRatio));el.appendChild(rd.domElement);
@@ -132,6 +133,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   return S5;
  }
  window.cam5=function(k){const s=init5();if(!s)return;s.eye=null;if(k==="side"){s.az=.5;s.el=.18;s.dist=1100}else if(k==="top"){s.az=0;s.el=1.5;s.dist=1400}else if(k==="me"){s.eye=s.myEye||10;s.az=0}};
+ if(window.camBar)window.camBar($("v5"),[["side",T("Side","Side")],["top",T("Oppefra","Top")],["me",T("Fra dig","From you")]],window.cam5);
  function build5(here,sel,z){
   last5=[here,sel,z];const s=init5();if(!s)return;
   if(!z||!BK)BK=null;
@@ -142,11 +144,11 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const gp=new THREE.Mesh(new THREE.PlaneGeometry(H*3,H*3),new THREE.MeshLambertMaterial({color:0x14213a}));gp.rotation.x=-Math.PI/2;gp.position.y=-1;g.add(gp);
   const gh=new THREE.GridHelper(H*3,30,0x24344f,0x1a2a45);g.add(gh);
   const ring0=new THREE.Mesh(new THREE.RingGeometry(H*.995,H,96),new THREE.MeshBasicMaterial({color:0x334155,side:THREE.DoubleSide}));ring0.rotation.x=-Math.PI/2;g.add(ring0);
-  const nl=label("N","nord","#f8fafc");nl.position.set(0,20,-H*1.15);g.add(nl);
+  const nl=label("N",T("nord","north"),"#f8fafc");nl.position.set(0,20,-H*1.15);g.add(nl);
   const zh=z?z[0]:0,ry=Y(zh)+rh*vs;s.myEye=ry+6;
   if(z&&Y(zh)>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(6,6,Y(zh),10),new THREE.MeshLambertMaterial({color:0x475569}));p.position.y=Y(zh)/2;g.add(p)}
   const me=new THREE.Mesh(new THREE.CylinderGeometry(7,7,Math.max(rh*vs,6),12),new THREE.MeshLambertMaterial({color:0xef4444}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
-  const dl=label("Dig",z?Math.round(z[0]+rh)+" m":"terræn ukendt","#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);dl.scale.set(84,23,1);g.add(dl);
+  const dl=label(T("Dig","You"),z?Math.round(z[0]+rh)+" m":T("terræn ukendt","terrain unknown"),"#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);dl.scale.set(84,23,1);g.add(dl);
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
    const tz=z?z[j+1]:0,base=Y(tz),top=base+DEF*vs,col=CAR[r.k].l;
@@ -167,7 +169,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
     const sh=new THREE.Shape(e.b.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
     const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:e.b.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:e.blocking?(e.b.h===5?0xf59e0b:0xdc2626):0x64748b,transparent:true,opacity:.85}));
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(e.zt);g.add(mesh);e.b.mesh=mesh;
-    if(e.blocking){const tl=label("≈"+Math.round(e.b.h)+" m",e.b.h===5?"usikker":"i vejen",e.b.h===5?"#f59e0b":"#ef4444");tl.scale.set(84,23,1);let cx=0,cy=0;e.b.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=e.b.ring.length;cy/=e.b.ring.length;tl.position.set((cx-here.lon)*kx,Y(e.zt)+e.b.h*vs+14,-(cy-here.lat)*ky);g.add(tl)}
+    if(e.blocking){const tl=label("≈"+Math.round(e.b.h)+" m",e.b.h===5?T("usikker","uncertain"):T("i vejen","in the way"),e.b.h===5?"#f59e0b":"#ef4444");tl.scale.set(84,23,1);let cx=0,cy=0;e.b.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=e.b.ring.length;cy/=e.b.ring.length;tl.position.set((cx-here.lon)*kx,Y(e.zt)+e.b.h*vs+14,-(cy-here.lat)*ky);g.add(tl)}
    }));
   }
   if(BL&&BL!=="far"&&z){
@@ -177,26 +179,25 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
     const sh=new THREE.Shape(own.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
     const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:own.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:.6}));
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(z[0]);g.add(mesh);
-    const tl=label("Din bygning ≈"+Math.round(own.h)+" m",o.d>0?"antaget (GPS ca. "+Math.round(o.d)+" m ude)":own.h===5?"højde usikker":"ca.","#38bdf8");tl.scale.set(120,34,1);
+    const tl=label(T("Din bygning ≈","Your building ≈")+Math.round(own.h)+" m",o.d>0?T("antaget (GPS ca. ","assumed (GPS about ")+Math.round(o.d)+T(" m ude)"," m off)"):own.h===5?T("højde usikker","height uncertain"):T("ca.","approx."),"#38bdf8");tl.scale.set(120,34,1);
     let cx=0,cy=0;own.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=own.ring.length;cy/=own.ring.length;
     tl.position.set((cx-here.lon)*kx,Y(z[0])+own.h*vs+16,-(cy-here.lat)*ky);g.add(tl);
    }
   }
   s.cy=z?Math.max(30,(Math.max(...z)-zmin)*vs/2+30):30;
-  const note=z?"Alle højder er i meter over havet. Højde forstørret ca. ×"+Math.round(ex)+" (ellers ville masterne ikke kunne ses)":"Terrænhøjde ikke hentet endnu – højder vises ikke";
+  const note=z?T("Alle højder er i meter over havet. Højde forstørret ca. ×","All heights are in metres above sea level. Height exaggerated about ×")+Math.round(ex)+T(" (ellers ville masterne ikke kunne ses)"," (otherwise the masts could not be seen)"):T("Terrænhøjde ikke hentet endnu – højder vises ikke","Terrain height not fetched yet – heights are not shown");
   $("n5").textContent=note;
  }
  $("rh").addEventListener("change",()=>{if(Z&&CUR&&last5&&last5[2]===Z)paint();else if(last5)build5(...last5)});
  async function elev(here,sel){
   const my=++tok,box=$("inf4");
-  box.innerHTML='<span class="s">Henter terrænhøjde…</span>';
+  box.innerHTML='<span class="s">'+T("Henter terrænhøjde…","Fetching terrain height…")+'</span>';
   const pts=[[here.lat,here.lon]].concat(sel.map(r=>[r.t[0],r.t[1]]));
   let z;
   try{
    const r=await fetch("https://api.open-meteo.com/v1/elevation?latitude="+pts.map(p=>p[0].toFixed(5)).join(",")+"&longitude="+pts.map(p=>p[1].toFixed(5)).join(","));
    if(!r.ok)throw new Error("HTTP "+r.status);
-   z=(await r.json()).elevation;if(!z||z.length!==pts.length)throw new Error("uventet svar");
-  }catch(e){if(my===tok)box.innerHTML='<span class="s">Terrænhøjde kunne ikke hentes ('+esc(e.message)+'). Prøv igen senere.</span>';return}
+   z=(await r.json()).elevation;if(!z||z.length!==pts.length)throw new Error(T("uventet svar","unexpected response"))}catch(e){if(my===tok)box.innerHTML='<span class="s">'+T("Terrænhøjde kunne ikke hentes (","Terrain height could not be fetched (")+esc(e.message)+T("). Prøv igen senere.","). Try again later.")+'</span>';return}
   if(my!==tok)return;
   Z=z;CUR={here,sel};BL=null;BK=null;
   build5(here,sel,z);table();
@@ -211,25 +212,25 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  }
  function table(){
   const {here,sel}=CUR,z=Z,box=$("inf4"),rh=parseFloat($("rh").value)||0;
-  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>Terræn (m)</th><th>Antaget højde</th><th>Top (m)</th><th>Retning</th><th>Vinkel op</th><th>Bygning i vejen? (estimat)</th></tr>';
-  h+='<tr><td>Dig (router)</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td><td></td><td></td></tr>';
+  let h='<table class="s" style="border-collapse:collapse;margin-top:6px"><tr><th align="left">Mast</th><th>'+T("Terræn (m)","Terrain (m)")+'</th><th>'+T("Antaget højde","Assumed height")+'</th><th>'+T("Top (m)","Top (m)")+'</th><th>'+T("Retning","Bearing")+'</th><th>'+T("Vinkel op","Angle up")+'</th><th>'+T("Bygning i vejen? (estimat)","Building in the way? (estimate)")+'</th></tr>';
+  h+='<tr><td>'+T("Dig (router)","You (router)")+'</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td><td></td><td></td></tr>';
   sel.forEach((r,j)=>{
-   const bd=B(here.lat,here.lon,r.t[0],r.t[1]),brg=Math.round(bd)+"° "+["N","NØ","Ø","SØ","S","SV","V","NV"][Math.round(bd/45)%8];
+   const bd=B(here.lat,here.lon,r.t[0],r.t[1]),brg=Math.round(bd)+"° "+T(["N","NØ","Ø","SØ","S","SV","V","NV"],["N","NE","E","SE","S","SW","W","NW"])[Math.round(bd/45)%8];
    const el=Math.atan2(z[j+1]+DEF-(z[0]+rh),r.d)/RAD,ang=(el>=0?"+":"")+el.toFixed(1)+"°";
    let bt;
-   if(BL==="far")bt='<span style="color:#94a3b8">ikke tjekket (zoom ind)</span>';
-   else if(!BL)bt='<span style="color:#94a3b8">tjekker…</span>';
-   else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h),sure=bl.filter(e=>e.b.h!==5);bt=sure.length?'<b style="color:#ef4444">Ja – '+sure.length+' bygn., højeste ≈'+Math.round(sure[0].b.h)+' m</b>'+(bl.length>sure.length?'<br><span style="color:#f59e0b">+ '+(bl.length-sure.length)+' usikker (5 m)</span>':''):bl.length?'<b style="color:#f59e0b">Usikkert – '+bl.length+' bygn. på 5 m (muligvis standardhøjde)</b>':'<span style="color:#22c55e">Ingen fundet</span>'}
-   if(OX[j]&&OX[j].through)bt+='<br><span style="color:#38bdf8">Går gennem egen væg (≈'+OX[j].len+' m inde i din bygning)</span>';
+   if(BL==="far")bt='<span style="color:#94a3b8">'+T("ikke tjekket (zoom ind)","not checked (zoom in)")+'</span>';
+   else if(!BL)bt='<span style="color:#94a3b8">'+T("tjekker…","checking…")+'</span>';
+   else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h),sure=bl.filter(e=>e.b.h!==5);bt=sure.length?'<b style="color:#ef4444">'+T("Ja – ","Yes – ")+sure.length+T(" bygn., højeste ≈"," bldg., tallest ≈")+Math.round(sure[0].b.h)+' m</b>'+(bl.length>sure.length?'<br><span style="color:#f59e0b">+ '+(bl.length-sure.length)+T(" usikker (5 m)"," uncertain (5 m)")+'</span>':''):bl.length?'<b style="color:#f59e0b">'+T("Usikkert – ","Uncertain – ")+bl.length+T(" bygn. på 5 m (muligvis standardhøjde)"," bldg. at 5 m (possibly a default height)")+'</b>':'<span style="color:#22c55e">'+T("Ingen fundet","None found")+'</span>'}
+   if(OX[j]&&OX[j].through)bt+='<br><span style="color:#38bdf8">'+T("Går gennem egen væg (≈","Passes through your own wall (≈")+OX[j].len+T(" m inde i din bygning)"," m inside your building)")+'</span>';
    h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
-  h+='</table><div class="s" style="margin-top:6px">Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; '+DEF+' m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje.</div>';
+  h+='</table><div class="s" style="margin-top:6px">'+T("Terræn: Open-Meteo (ca. 90 m opløsning, modelleret). Mastehøjde er <b>ikke offentlig</b>; ","Terrain: Open-Meteo (about 90 m resolution, modelled). Mast height is <b>not public</b>; ")+DEF+T(" m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje."," m is an assumption. Buildings: OpenStreetMap (OpenFreeMap), only where the height is recorded – otherwise a default figure (often 5 m); trees are not included. Red = building judged to be above the line of sight; yellow = building at exactly 5 m, which is often a default figure and therefore uncertain. An estimate, not a reliable result for signal or clear line of sight.")+'</div>';
   box.innerHTML=h;
  }
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
   const best=[[],[],[]],sel=[];
   window.TOWERS.forEach(t=>{const d=D(here.lat,here.lon,t[0],t[1]);const a=best[t[2]];if(a&&d<=20000)a.push({t,d})});
-  if(!best.some(a=>a.length)){const src0=m.getSource("ln");if(src0)src0.setData({type:"FeatureCollection",features:[]});build5(here,[],null);$("inf4").innerHTML="";msg("Ingen master inden for 20 km her. Vælg et sted i Danmark.");return}
+  if(!best.some(a=>a.length)){const src0=m.getSource("ln");if(src0)src0.setData({type:"FeatureCollection",features:[]});build5(here,[],null);$("inf4").innerHTML="";msg(T("Ingen master inden for 20 km her. Vælg et sted i Danmark.","No masts within 20 km here. Choose a place in Denmark."));return}
   const feats=[],pts=[[here.lon,here.lat]];
   const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
   mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
@@ -249,34 +250,34 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   build5(here,sel,null);
   elev(here,sel);
  }
- function setHere(lat,lon,alt,gps){here={lat,lon,gps:!!gps};msg(alt!=null?`Højde fra telefonen: ca. ${Math.round(alt)} m (unøjagtig, ofte ±10–50 m)`:(gps?"Telefonen gav ingen højde.":""));draw()}
+ function setHere(lat,lon,alt,gps){here={lat,lon,gps:!!gps};msg(alt!=null?T("Højde fra telefonen: ca. ","Height from the phone: about ")+Math.round(alt)+T(" m (unøjagtig, ofte ±10–50 m)"," m (inaccurate, often ±10–50 m)"):(gps?T("Telefonen gav ingen højde.","The phone gave no height."):""));draw()}
  function init(){
   if(m)return;
-  if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">Kortet eller mastedata kunne ikke indlæses.</div>';return}
+  if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">'+T("Kortet eller mastedata kunne ikke indlæses.","The map or mast data could not be loaded.")+'</div>';return}
   m=new maplibregl.Map({container:"v4",style:"https://tiles.openfreemap.org/styles/liberty",center:[10.6,56.1],zoom:6.5,pitch:60,maxPitch:85,attributionControl:{compact:true}});
   m.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
   const gc=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:false});
   m.addControl(gc,"top-right");
   gc.on("geolocate",p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true));
-  gc.on("error",e=>msg("Kunne ikke hente placering: "+e.message));
+  gc.on("error",e=>msg(T("Kunne ikke hente placering: ","Could not get location: ")+e.message));
   m.on("load",()=>{m.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addSource("blk",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addLayer({id:"blk",type:"fill-extrusion",source:"blk",paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-height":["get","h"],"fill-extrusion-opacity":.9}});m.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":3,"line-opacity":.9}});draw()});
   m.on("click",e=>setHere(e.lngLat.lat,e.lngLat.lng,null));
  }
  window.loc4=function(){init();if(m)setTimeout(()=>m.resize(),50)};
  async function find(){
-  const q=$("adr").value.trim();if(!q)return;msg("Søger…");
+  const q=$("adr").value.trim();if(!q)return;msg(T("Søger…","Searching…"));
   try{
    const r=await fetch("https://photon.komoot.io/api/?limit=1&bbox=7.9,54.5,15.3,57.8&q="+encodeURIComponent(q));
    if(!r.ok)throw new Error("HTTP "+r.status);
    const f=(await r.json()).features[0];
-   if(!f){msg("Ingen adresse fundet i Danmark.");return}
+   if(!f){msg(T("Ingen adresse fundet i Danmark.","No address found in Denmark."));return}
    init();const c=f.geometry.coordinates,p=f.properties;
-   setHere(c[1],c[0],null);msg("Valgt: "+[p.name,p.street&&(p.street+" "+(p.housenumber||"")),p.postcode,p.city].filter(Boolean).join(", "));
-  }catch(e){msg("Søgning kunne ikke udføres ("+e.message+").")}
+   setHere(c[1],c[0],null);msg(T("Valgt: ","Selected: ")+[p.name,p.street&&(p.street+" "+(p.housenumber||"")),p.postcode,p.city].filter(Boolean).join(", "));
+  }catch(e){msg(T("Søgning kunne ikke udføres (","Search could not be performed (")+e.message+").")}
  }
  $("adrb").onclick=find;$("adr").addEventListener("keydown",e=>{if(e.key==="Enter")find()});
- $("gps").onclick=()=>{if(!navigator.geolocation){msg("Placering understøttes ikke.");return}msg("Henter placering…");
-  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>{msg("Kunne ikke finde din placering ("+e.message+"). Skriv din adresse i søgefeltet, eller tryk på kortet, hvor du er.");$("adr").focus()},{enableHighAccuracy:true,timeout:15000})};
+ $("gps").onclick=()=>{if(!navigator.geolocation){msg(T("Placering understøttes ikke.","Location is not supported."));return}msg(T("Henter placering…","Getting location…"));
+  navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>{msg(T("Kunne ikke finde din placering (","Could not find your location (")+e.message+T("). Skriv din adresse i søgefeltet, eller tryk på kortet, hvor du er.","). Type your address in the search field, or tap the map where you are."));$("adr").focus()},{enableHighAccuracy:true,timeout:15000})};
  $("fl").addEventListener("change",()=>{const f=Math.max(0,parseInt($("fl").value)||0);$("rh").value=f*3+2;$("rh").dispatchEvent(new Event("change"))});
 })();
 window.addEventListener("load",()=>window.loc4());

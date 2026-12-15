@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="da">
 <head>
+<script src="i18n.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mastepejling – retning og afstand til nærmeste master</title>
@@ -45,7 +46,7 @@ footer a{color:var(--acc)}
 .lbl{background:var(--bg);color:var(--tx);border:1px solid var(--c);border-radius:8px;padding:2px 7px;font-weight:600;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px #0008}
 .tw{width:26px;height:26px;border-radius:50%;background:var(--c);color:#06121f;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px #0009;font-size:12px}
 .me{width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid #ef4444;box-shadow:0 0 0 6px #ef444455}
-#cmp{position:absolute;right:10px;top:10px;z-index:999}.card .meta.s{display:none}@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}main#mapw{order:1}#side{order:2;border-right:0;border-top:2px solid var(--acc);border-radius:16px 16px 0 0}header{padding:8px 10px 4px}h1{font-size:15px}.sub{display:none}.card .meta.x{display:none}#out{padding:0 8px 8px}.lbl{font-size:11px;padding:1px 5px}}
+#cmp{position:fixed;right:10px;top:54px;z-index:4000;width:46px;height:46px;padding:0;font-size:22px;border-radius:50%;box-shadow:0 2px 8px #0009}#cmp.live{background:#16a34a}.card .meta.s{display:none}@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}main#mapw{order:1}#side{order:2;border-right:0;border-top:2px solid var(--acc);border-radius:16px 16px 0 0}header{padding:8px 10px 4px}h1{font-size:15px}.sub{display:none}.card .meta.x{display:none}#out{padding:0 8px 8px}.lbl{font-size:11px;padding:1px 5px}}
 #loc.live{background:#16a34a;color:#fff}
 </style>
 </head>
@@ -53,24 +54,32 @@ footer a{color:var(--acc)}
 <div id="app">
 <aside id="side">
 <header>
-<h1>Mastepejling <span>· retning og afstand</span></h1>
-<div class="sub">Klik på kortet, så vises de 2 nærmeste master pr. selskab med kompasretning og afstand.</div>
-<div class="search"><input id="q" placeholder="Adresse eller koordinat, fx Nyby 6, Dragør" autocomplete="off"><button class="p" id="go">Find</button><button id="loc" title="Min position">⌖</button><button id="cmp" style="display:none" title="Kompas">🧭</button><button id="camb" title="Kamera: se hvor masten er" style="display:none">📷</button></div>
+<h1 data-en="Mast finder <span>· bearing and distance</span>">Mastepejling <span>· retning og afstand</span></h1>
+<div class="sub" data-en="Click the map to see the 2 nearest masts per operator with compass bearing and distance.">Klik på kortet, så vises de 2 nærmeste master pr. selskab med kompasretning og afstand.</div>
+<div class="search"><input id="q" placeholder="Adresse eller koordinat, fx Nyby 6, Dragør" data-en-ph="Address or coordinates, e.g. Nyby 6, Dragør" autocomplete="off"><button class="p" id="go" data-en="Find">Find</button><button id="loc" title="Min position" data-en-t="My position">⌖</button><button id="cmp" title="Kompas" data-en-t="Compass">🧭</button><button id="camb" title="Kamera: se hvor masten er" data-en-t="Camera: see where the mast is" style="display:none">📷</button></div>
 <div class="chips" id="chips"></div>
 <div class="chips" id="modes"></div>
 </header>
-<div id="out"><div class="hint"><b>Ingen master vises endnu.</b><br>Klik et sted på kortet – eller søg en adresse – for at se de nærmeste master og hvilken vej, du skal pege.</div></div>
-<footer><details><summary>Hvad betyder båndene (MHz)?</summary>
+<div id="out"><div class="hint" data-en="<b>No masts shown yet.</b><br>Click a spot on the map – or search an address – to see the nearest masts and which way to point.">
+<b>Ingen master vises endnu.</b><br>Klik et sted på kortet – eller søg en adresse – for at se de nærmeste master og hvilken vej, du skal pege.</div></div>
+<footer><details data-en="<summary>What do the bands (MHz) mean?</summary>
+<table style='border-collapse:collapse;font-size:13px'><tr><th align='left'>Band</th><th align='left'>Typical role</th><th align='left'>Obstacles</th></tr>
+<tr><td>700 / 800 / 900</td><td>Long range, good indoors. Lower speed (channels about 5–20 MHz).</td><td>Matter little</td></tr>
+<tr><td>1800 / 2100 / 2600</td><td>Main speed bands in 4G (channels about 10–20 MHz).</td><td>Moderate</td></tr>
+<tr><td>3500 (5G)</td><td>Fastest 5G. Very wide channel (2021 auction: TDC Net 130 MHz, 3 120 MHz, in total in the band).</td><td>Matter a lot: walls, trees, tinted glass</td></tr>
+<tr><td>26000 (mmWave)</td><td>Auctioned 2021. Very short range.</td><td>Needs almost clear line of sight</td></tr></table>
+Width is the <b>operator's total allocation</b>, not what a given mast uses – this site does not know that. Figures from press coverage of the 2021 5G auction (MereMobil, RCR Wireless) – not checked against the Danish Energy Agency register. Channel widths for 4G bands are typical values, not measured. Speed also depends on load and time of day."><summary>Hvad betyder båndene (MHz)?</summary>
 <table style="border-collapse:collapse;font-size:13px"><tr><th align="left">Bånd</th><th align="left">Typisk rolle</th><th align="left">Forhindringer</th></tr>
 <tr><td>700 / 800 / 900</td><td>Stor rækkevidde, god indendørs. Lavere hastighed (kanaler ca. 5–20 MHz).</td><td>Betyder lidt</td></tr>
 <tr><td>1800 / 2100 / 2600</td><td>Hovedbånd for hastighed i 4G (kanaler ca. 10–20 MHz).</td><td>Moderat</td></tr>
 <tr><td>3500 (5G)</td><td>Hurtigste 5G. Meget bred kanal (auktion 2021: TDC Net 130 MHz, 3 120 MHz i alt i båndet).</td><td>Betyder meget: mure, træer, tonet glas</td></tr>
 <tr><td>26000 (mmWave)</td><td>Auktioneret 2021. Meget kort rækkevidde.</td><td>Kræver næsten fri sigtelinje</td></tr></table>
 Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger – det kender siden ikke. Tal fra pressedækning af 5G-auktionen 2021 (MereMobil, RCR Wireless) – ikke kontrolleret mod Energistyrelsens register. Kanalbredder for 4G-bånd er typiske værdier, ikke målt. Hastighed afhænger også af belastning og tidspunkt.
-</details><details><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
+</details><details data-en="<summary>Source and caveats</summary>Source: Mastedatabasen (Danish mast register). Bearing and distance are straight-line, calculated from the coordinates – <b>not</b> a guarantee of clear line of sight (height, terrain and buildings are unknown). Bearing is relative to true north. Map © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>.<br>Errors or suggestions? <a href='https://github.com/sganganath-blip/mastfinder/issues/new' target='_blank' rel='noopener'>Send feedback</a> (needs a free GitHub account)."><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
 </aside>
-<main id="mapw"><div id="map"></div><div id="map3d"></div><button id="b3d" title="Skift mellem 2D-kort og 3D-visning">3D</button></main>
+<main id="mapw"><div id="map"></div><div id="map3d"></div><button id="b3d" title="Skift mellem 2D-kort og 3D-visning" data-en-t="Switch between 2D map and 3D view">3D</button></main>
 </div>
+<script>I18N.apply();document.title=T("Mastepejling – retning og afstand til nærmeste master","Mast finder – bearing and distance to the nearest masts")</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="towers.js"></script>
 <script>
@@ -81,14 +90,14 @@ let MODE="all";
 const FILT={all:()=>true,"5g":t=>t[4],"4g":t=>t[3]&&!t[4],"5only":t=>t[4]&&!t[3]};
 const GAP=90,EXTRA_MAX=4;
 const RAD=Math.PI/180,R=6371008.8;
-const CARD=["N","NNØ","NØ","ØNØ","Ø","ØSØ","SØ","SSØ","S","SSV","SV","VSV","V","VNV","NV","NNV"];
+const CARD=T(["N","NNØ","NØ","ØNØ","Ø","ØSØ","SØ","SSØ","S","SSV","SV","VSV","V","VNV","NV","NNV"],["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]);
 const map=L.map("map",{zoomControl:true}).setView([56.1,10.6],7);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 let layer=L.layerGroup().addTo(map),here=null;
 
 function dist(a,b,c,d){const p=(c-a)*RAD,l=(d-b)*RAD,x=Math.sin(p/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(l/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function brg(a,b,c,d){const p1=a*RAD,p2=c*RAD,dl=(d-b)*RAD;const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)/RAD+360)%360}
-const fd=m=>m<1000?Math.round(m)+" m":(m/1000).toLocaleString("da-DK",{maximumFractionDigits:2})+" km";
+const fd=m=>m<1000?Math.round(m)+" m":(m/1000).toLocaleString(T("da-DK","en-GB"),{maximumFractionDigits:2})+" km";
 const card=b=>CARD[Math.round(b/22.5)%16];
 const dial=(b,c)=>`<svg viewBox="-40 -40 80 80" width="60" height="60" class="dl" data-b="${b}"><circle r="36" fill="#0a1424" stroke="#2a3b5c" stroke-width="2"/>${[0,90,180,270].map(a=>`<line x1="0" y1="-36" x2="0" y2="-30" stroke="#5b6f93" stroke-width="2" transform="rotate(${a})"/>`).join("")}<text y="-18" text-anchor="middle" font-size="10" fill="#8ea0bd" font-weight="700">N</text><g transform="rotate(${b})"><polygon points="0,-30 6,2 0,-3 -6,2" fill="${c}"/><polygon points="0,30 4,2 0,-3 -4,2" fill="#3a4a6a"/></g><circle r="3" fill="#fff"/></svg>`;
 
@@ -139,9 +148,9 @@ function pick(lat,lon,label,live){
   const pts=[[lat,lon]];
   L.marker([lat,lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000}).addTo(layer);
   const out=document.getElementById("out");
-  let h=`<div id="aim"></div><div class="pt"><b>Valgt punkt</b>${label?" · "+esc(label):""}<br>${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
-  if(!res.length)h+='<div class="hint">Ingen master inden for 20 km med de valgte filtre (eller intet selskab valgt).</div>';
-  else{const miss=CAR.map((c,k)=>on[k]&&!res.some(r=>r.k===k)?c.n:"").filter(Boolean);if(miss.length)h+='<div class="hint">Ingen mast inden for 20 km: '+miss.join(", ")+'. Længere væk vises ikke (data kan mangle).</div>'}
+  let h=`<div id="aim"></div><div class="pt"><b>${T("Valgt punkt","Selected point")}</b>${label?" · "+esc(label):""}<br>${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
+  if(!res.length)h+=`<div class="hint">${T("Ingen master inden for 20 km med de valgte filtre (eller intet selskab valgt).","No masts within 20 km with the chosen filters (or no operator selected).")}</div>`;
+  else{const miss=CAR.map((c,k)=>on[k]&&!res.some(r=>r.k===k)?c.n:"").filter(Boolean);if(miss.length)h+='<div class="hint">'+T("Ingen mast inden for 20 km: ","No mast within 20 km: ")+miss.join(", ")+T(". Længere væk vises ikke (data kan mangle).",". Further away is not shown (data may be missing).")+'</div>'}
   res.forEach((r,n)=>{
     const c=CAR[r.k].l,t=r.t;
     pts.push([t[0],t[1]]);
@@ -153,8 +162,8 @@ function pick(lat,lon,label,live){
     const tech=[t[3]?"4G":"",t[4]?"5G":""].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join("");
     const bands=[...new Set([...t[5],...t[6]])].sort((a,b)=>a-b).map(x=>`<span class="tag">${x} MHz</span>`).join("");
     const hi=t[4]&&t[6].some(x=>x>=3300);
-    const adv=hi?"5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).":t[4]?"5G kun på lavere bånd: forhindringer betyder mindre.":"Kun 4G: forhindringer betyder mindre.";
-    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>mast ${n+1} · ${r.x?"anden retning (estimat)":r.i?"nr. 2 for selskabet":"selskabets nærmeste"}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||"adresse ukendt"} · ${esc(t[8])}</div><div class="meta x">Fra masten tilbage til dig: ${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
+    const adv=hi?T("5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).","5G on 3500 MHz: line of sight and height matter a lot (rule of thumb, not measured)."):t[4]?T("5G kun på lavere bånd: forhindringer betyder mindre.","5G on lower bands only: obstacles matter less."):T("Kun 4G: forhindringer betyder mindre.","4G only: obstacles matter less.");
+    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>${T("mast","mast")} ${n+1} · ${r.x?T("anden retning (estimat)","other direction (estimate)"):r.i?T("nr. 2 for selskabet","operator's 2nd nearest"):T("selskabets nærmeste","operator's nearest")}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||T("adresse ukendt","address unknown")} · ${esc(t[8])}</div><div class="meta x">${T("Fra masten tilbage til dig: ","From the mast back to you: ")}${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
   });
   out.innerHTML=h;AIM=res.slice();renderAim();if(window.r3d)window.r3d();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
@@ -168,7 +177,7 @@ map.on("click",e=>{if(e.latlng.lat<54||e.latlng.lat>58||e.latlng.lng<7||e.latlng
 const chips=document.getElementById("chips");
 CAR.forEach((c,k)=>{const e=document.createElement("div");e.className="chip";e.innerHTML=`<i style="background:${c.l}"></i>${c.n}`;e.onclick=()=>{on[k]=!on[k];e.classList.toggle("off",!on[k]);if(here)pick(here.lat,here.lon,here.label)};chips.appendChild(e)});
 const modes=document.getElementById("modes");
-[["all","Alle"],["5g","5G"],["4g","Kun 4G (LTE)"],["5only","Kun 5G"]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
+[["all",T("Alle","All")],["5g","5G"],["4g",T("Kun 4G (LTE)","4G only (LTE)")],["5only",T("Kun 5G","5G only")]].forEach(([m,n])=>{const e=document.createElement("div");e.className="chip"+(m===MODE?"":" off");e.textContent=n;e.onclick=()=>{MODE=m;[...modes.children].forEach(c=>c.classList.toggle("off",c!==e));if(here)pick(here.lat,here.lon,here.label)};modes.appendChild(e)});
 
 async function find(){
   const v=document.getElementById("q").value.trim();if(!v)return;
@@ -177,9 +186,9 @@ async function find(){
   try{
     const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dk&q="+encodeURIComponent(v));
     const j=await r.json();
-    if(!j.length){alert("Adressen blev ikke fundet. Prøv at skrive vej, nummer og by – eller klik på kortet.");return}
+    if(!j.length){    alert(T("Adressen blev ikke fundet. Prøv at skrive vej, nummer og by – eller klik på kortet.","Address not found. Try street, number and town – or click the map."));return}
     pick(parseFloat(j[0].lat),parseFloat(j[0].lon),j[0].display_name.split(",").slice(0,3).join(","));
-  }catch(e){alert("Adressesøgningen er ikke tilgængelig lige nu. Klik på kortet i stedet.")}
+      }catch(e){alert(T("Adressesøgningen er ikke tilgængelig lige nu. Klik på kortet i stedet.","Address search is not available right now. Click the map instead."))}
 }
 document.getElementById("go").onclick=find;
 document.getElementById("q").onkeydown=e=>{if(e.key==="Enter")find()};
@@ -187,14 +196,14 @@ let fitted=false,wid=null,lastP=null;
 const locB=document.getElementById("loc");
 function stopLive(){if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;fitted=false;locB.classList.remove("live")}
 function startLive(quiet){
-  if(!navigator.geolocation){if(!quiet)alert("Din browser kan ikke finde din position.");return}
+  if(!navigator.geolocation){if(!quiet)alert(T("Din browser kan ikke finde din position.","Your browser cannot find your position."));return}
   fitted=false;locB.classList.add("live");
   wid=navigator.geolocation.watchPosition(p=>{
     const c=p.coords;
     if(lastP&&Math.abs(c.latitude-lastP[0])<0.00005&&Math.abs(c.longitude-lastP[1])<0.00005)return;
     lastP=[c.latitude,c.longitude];
-    pick(c.latitude,c.longitude,"Min position (live ±"+Math.round(c.accuracy)+" m)",true);
-  },()=>{stopLive();if(!quiet)alert("Positionen blev afvist eller kunne ikke findes.")},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+    pick(c.latitude,c.longitude,T("Min position (live ±","My position (live ±")+Math.round(c.accuracy)+" m)",true);
+      },()=>{stopLive();if(!quiet)alert(T("Positionen blev afvist eller kunne ikke findes.","Position was denied or could not be found."))},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 }
 locB.onclick=()=>{if(wid!=null){stopLive()}else{lastP=null;startLive(false)}};
 map.on("dragstart",()=>{fitted=true});
@@ -202,16 +211,16 @@ if(navigator.permissions&&navigator.permissions.query&&!location.hash)navigator.
 let head=null;var AIM=[],AIMSEL=0;
 function renderAim(){const el=document.getElementById("aim");if(!el)return;
   if(!AIM.length){el.innerHTML="";return}
-  if(head==null){el.innerHTML='<div class="hint" style="margin-bottom:10px">🧭 Tryk på kompas-knappen foroven, så peger pilene fra din telefon mod den valgte mast. Hold telefonen vandret, med toppen fremad.</div>';return}
+  if(head==null){el.innerHTML='<div class="hint" style="margin-bottom:10px">'+T("🧭 Tryk på kompas-knappen foroven, så peger pilene fra din telefon mod den valgte mast. Hold telefonen vandret, med toppen fremad.","🧭 Press the compass button at the top right, and the arrows will point from your phone towards the chosen mast. Hold the phone flat, top pointing forward.")+'</div>';return}
   if(AIMSEL>=AIM.length)AIMSEL=0;
   const r=AIM[AIMSEL],n=AIMSEL,d=((r.b-head+540)%360)-180,a=Math.abs(d),ok=a<10,c=CAR[r.k].l;
-  const txt=ok?"✓ Du peger mod mast "+(n+1):"Drej "+Math.round(a)+"° mod "+(d>0?"højre":"venstre");
-  const tabs=AIM.map((q,i)=>`<button class="mt" onclick="AIMSEL=${i};renderAim()" style="flex:1 1 28%;padding:8px;border-radius:10px;border:2px solid ${CAR[q.k].l};background:${i==n?CAR[q.k].l:"transparent"};color:${i==n?"#0b1220":"#fff"};font-weight:700;font-size:15px">Mast ${i+1}</button>`).join("");
-  const rb=`<button onclick="ROT=!ROT;rotApply();renderAim()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:2px solid #38bdf8;background:${ROT?"#38bdf8":"transparent"};color:${ROT?"#0b1220":"#fff"};font-weight:700">${ROT?"Kortet roterer – tryk på kortet for at gå tilbage":"🧭 Roter kortet efter telefonen"}</button>`;
+  const txt=ok?T("✓ Du peger mod mast ","✓ You are pointing at mast ")+(n+1):T("Drej ","Turn ")+Math.round(a)+T("° mod ","° to the ")+(d>0?T("højre","right"):T("venstre","left"));
+  const tabs=AIM.map((q,i)=>`<button class="mt" onclick="AIMSEL=${i};renderAim()" style="flex:1 1 28%;padding:8px;border-radius:10px;border:2px solid ${CAR[q.k].l};background:${i==n?CAR[q.k].l:"transparent"};color:${i==n?"#0b1220":"#fff"};font-weight:700;font-size:15px">${T("Mast ","Mast ")}${i+1}</button>`).join("");
+  const rb=`<button onclick="ROT=!ROT;rotApply();renderAim()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:2px solid #38bdf8;background:${ROT?"#38bdf8":"transparent"};color:${ROT?"#0b1220":"#fff"};font-weight:700">${ROT?T("Kortet roterer – tryk på kortet for at gå tilbage","Map is rotating – tap the map to go back"):T("🧭 Roter kortet efter telefonen","🧭 Rotate the map with the phone")}</button>`;
   const card1=`<div style="display:flex;align-items:center;gap:14px;margin-top:8px;padding:12px;border-radius:10px;border:2px solid ${ok?"#22c55e":c};background:${ok?"rgba(34,197,94,.15)":"transparent"}"><svg width="84" height="84" viewBox="-22 -22 44 44" style="flex:none"><circle r="20" fill="none" stroke="#475569" stroke-width=".8"/><g transform="rotate(${d})"><path d="M0 -18 L10 8 L0 3 L-10 8 Z" fill="${ok?"#22c55e":c}"/></g></svg><div><b style="font-size:17px">${txt}</b><br><small>${CAR[r.k].n} · ${Math.round(r.b)}° ${card(r.b)} · ${fd(r.d)}</small></div></div>`;
   const k2=AIMSEL+"|"+ROT+"|"+AIM.length+"|"+(AIM[0]?AIM[0].b:"");
   if(el.dataset.k!==k2||!document.getElementById("aimcard")){el.dataset.k=k2;
-    el.innerHTML=`<div style="margin-bottom:12px"><b>Peg med telefonen</b> <small style="opacity:.7">(top af telefonen = pilens retning)</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${tabs}</div><div id="aimcard"></div>${rb}</div>`}
+    el.innerHTML=`<div style="margin-bottom:12px"><b>${T("Peg med telefonen","Aim with the phone")}</b> <small style="opacity:.7">${T("(top af telefonen = pilens retning)","(top of the phone = arrow direction)")}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${tabs}</div><div id="aimcard"></div>${rb}</div>`}
   document.getElementById("aimcard").innerHTML=card1;
   document.querySelectorAll("#aim .mt").forEach((b,i)=>{const q=AIM[i];if(!q)return;const ok=i===AIMSEL&&Math.abs(((q.b-head+540)%360)-180)<10;b.style.borderColor=ok?"#22c55e":CAR[q.k].l;b.style.background=ok?"#22c55e":(i===AIMSEL?CAR[q.k].l:"transparent");b.style.color=(ok||i===AIMSEL)?"#0b1220":"#fff";b.style.borderWidth=ok?"5px":"2px";b.style.boxShadow=ok?"0 0 10px #22c55e":"none"})}
 var ROT=false,swallow=false;
@@ -233,10 +242,11 @@ function rotOff(){if(!ROT)return;ROT=false;rotApply();renderAim()}
   w.addEventListener("click",e=>{if(swallow){e.stopPropagation();swallow=false}},true)})();
 function applyHead(){renderAim();if(ROT)rotApply();document.querySelectorAll(".dl").forEach(s=>{const g=s.querySelector("g");const b=parseFloat(s.dataset.b);g.setAttribute("transform","rotate("+(head==null?b:(b-head+360)%360)+")");const n=s.querySelector("text");n.setAttribute("transform",head==null?"":"rotate("+(-head)+" 0 -18)")})}
 const cmp=document.getElementById("cmp");
-if("DeviceOrientationEvent" in window){cmp.style.display="block";cmp.onclick=async()=>{
+{cmp.onclick=async()=>{
+  if(!("DeviceOrientationEvent" in window)){alert(T("Din browser har ingen kompas-sensor.","Your browser has no compass sensor."));return}
   try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return}}catch(e){return}
   const f=e=>{let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;if(head==null)ROT=true;head=h;applyHead()};
-  window.addEventListener("deviceorientationabsolute",f,true);window.addEventListener("deviceorientation",f,true);cmp.textContent="🧭 til";
+  window.addEventListener("deviceorientationabsolute",f,true);window.addEventListener("deviceorientation",f,true);cmp.classList.add("live");
 }}
 const h=location.hash.match(/#(-?\d+\.\d+),(-?\d+\.\d+)/);
 h&&pick(parseFloat(h[1]),parseFloat(h[2]),"");
@@ -245,8 +255,8 @@ h&&pick(parseFloat(h[1]),parseFloat(h[2]),"");
 <video id="cv" playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
 <canvas id="cc" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
 <div id="chud" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;font-size:13px">–</div>
-<div style="position:absolute;right:8px;top:8px;display:flex;gap:6px"><button id="cmark" style="min-height:40px">Mærk skyline</button><button id="cclose" style="min-height:40px">✕</button></div>
-<div id="cinfo" style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);padding:8px 10px;font-size:12.5px">Peg telefonen oprejst. Den lodrette linje viser retningen til masten, den gule vandrette linje er horisonten. Tryk <b>Mærk skyline</b>, når cirklen er på toppen af det højeste i retning mod masten (træ, tag, mur).</div>
+<div style="position:absolute;right:8px;top:8px;display:flex;gap:6px"><button id="cmark" style="min-height:40px" data-en="Mark skyline">Mærk skyline</button><button id="cclose" style="min-height:40px">✕</button></div>
+<div id="cinfo" style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);padding:8px 10px;font-size:12.5px" data-en="Hold the phone upright. The vertical line shows the direction to the mast, the yellow horizontal line is the horizon. Press <b>Mark skyline</b> when the circle is on top of the highest thing towards the mast (tree, roof, wall).">Peg telefonen oprejst. Den lodrette linje viser retningen til masten, den gule vandrette linje er horisonten. Tryk <b>Mærk skyline</b>, når cirklen er på toppen af det højeste i retning mod masten (træ, tag, mur).</div>
 <div style="position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border:2px solid #fbbf24;border-radius:50%;pointer-events:none"></div>
 </div>
 <script>
@@ -265,20 +275,20 @@ const sk=a=>Math.round(((a%360)+360)%360/22.5)%16;
 function draw(){if(!on)return;const w=cc.width=cc.clientWidth,h=cc.height=cc.clientHeight;ctx.clearRect(0,0,w,h);
   const px=w/HFOV,py=h/VFOV,hy=h/2+el*py;
   ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,hy);ctx.lineTo(w,hy);ctx.stroke();
-  ctx.fillStyle="#fbbf24";ctx.font="12px system-ui";ctx.fillText("horisont (0°)",6,hy-4);
+  ctx.fillStyle="#fbbf24";ctx.font="12px system-ui";ctx.fillText(T("horisont (0°)","horizon (0°)"),6,hy-4);
   (window.AIM||[]).forEach((r,i)=>{const d=((r.b-az+540)%360)-180,x=w/2+d*px,c=CAR[r.k].l,t="Mast "+(i+1)+" · "+CAR[r.k].n+" · "+Math.round(r.b)+"° · "+fd(r.d);
     ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=3;ctx.font="bold 13px system-ui";
     if(Math.abs(d)<=HFOV/2){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.save();ctx.translate(x+4,h-110-i*18);ctx.fillText(t,0,0);ctx.restore()}
     else{const left=d<0,ex=left?14:w-14,y=90+i*22;ctx.beginPath();ctx.moveTo(ex,y);ctx.lineTo(ex+(left?-10:10),y-8);ctx.lineTo(ex+(left?-10:10),y+8);ctx.closePath();ctx.fill();ctx.textAlign=left?"left":"right";ctx.fillText((left?"◀ ":"")+"Mast "+(i+1)+" "+Math.abs(Math.round(d))+"°"+(left?"":" ▶"),left?24:w-24,y+4);ctx.textAlign="left"}});
-  hud.textContent=NAMEC(az)+"  retning "+az.toFixed(0)+"°  op "+el.toFixed(0)+"°";
-  const rows=(window.AIM||[]).map((r,i)=>{const v=SK[sk(r.b)];return "Mast "+(i+1)+": "+(v==null?"skyline ikke mærket":"skyline mærket "+v+"° over horisonten")});
-  if(rows.length)info.innerHTML="Mærket skyline mod masten (grader over horisonten):<br>"+rows.join("<br>")+"<br><span style='opacity:.7'>Mastehøjde kendes ikke, så jeg siger ikke om sigtelinjen er fri. Retning er magnetisk nord (ikke korrigeret). Kameraets synsfelt er et skøn.</span>"}
+  hud.textContent=NAMEC(az)+"  "+T("retning ","heading ")+az.toFixed(0)+"°  "+T("op ","up ")+el.toFixed(0)+"°";
+    const rows=(window.AIM||[]).map((r,i)=>{const v=SK[sk(r.b)];return "Mast "+(i+1)+": "+(v==null?T("skyline ikke mærket","skyline not marked"):T("skyline mærket ","skyline marked ")+v+T("° over horisonten","° above the horizon"))});
+    if(rows.length)info.innerHTML=T("Mærket skyline mod masten (grader over horisonten):","Marked skyline towards the mast (degrees above the horizon):")+"<br>"+rows.join("<br>")+"<br><span style='opacity:.7'>"+T("Mastehøjde kendes ikke, så jeg siger ikke om sigtelinjen er fri. Retning er magnetisk nord (ikke korrigeret). Kameraets synsfelt er et skøn.","Mast height is unknown, so this does not say whether the line of sight is clear. Heading is magnetic north (not corrected). The camera field of view is an estimate.")+"</span>"}
 const NAMEC=a=>CARD[Math.round(a/22.5)%16];
 b.onclick=async()=>{
-  if(!window.AIM||!window.AIM.length){alert("Klik først på kortet (eller tryk ⌖), så der er master at pege mod.");return}
-  try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){alert("Bevægelsessensor blev afvist.");return}}
+  if(!window.AIM||!window.AIM.length){alert(T("Klik først på kortet (eller tryk ⌖), så der er master at pege mod.","First click the map (or press ⌖), so there are masts to point at."));return}
+  try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){alert(T("Bevægelsessensor blev afvist.","Motion sensor permission was denied."));return}}
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});cv.srcObject=stream}
-  catch(e){alert("Kunne ikke starte kameraet: "+e.message+" (kræver https og din tilladelse).");return}
+  catch(e){alert(T("Kunne ikke starte kameraet: ","Could not start the camera: ")+e.message+T(" (kræver https og din tilladelse)."," (needs https and your permission)."));return}
   SK={};on=true;ov.style.display="block";evn="ondeviceorientationabsolute" in window?"deviceorientationabsolute":"deviceorientation";addEventListener(evn,onO,true);draw()};
 document.getElementById("cclose").onclick=()=>{on=false;ov.style.display="none";removeEventListener(evn,onO,true);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
 document.getElementById("cmark").onclick=()=>{SK[sk(az)]=Math.max(0,Math.round(el));draw()};
@@ -326,5 +336,6 @@ b.onclick=()=>{
 };
 })();
 </script>
+<script>I18N.apply()</script>
 </body>
 </html>
