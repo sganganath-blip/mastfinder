@@ -19,7 +19,7 @@
  lb.onclick=function(){window.setLang&&window.setLang(en?"da":"en")};
  n.appendChild(lb);
  document.body.insertBefore(n,document.body.firstChild);
- var cp=document.createElement("div");cp.textContent="© 2026 MiraiTech Denmark. All rights reserved. Adresser: Klimadatastyrelsen (CC BY 4.0).";
+ var cp=document.createElement("div");cp.textContent="© 2026 MiraiTech Denmark. All rights reserved. Adresser og terræn (DHM): Klimadatastyrelsen (CC BY 4.0).";
  cp.style.cssText="position:fixed;left:6px;bottom:2px;font:10px system-ui,sans-serif;color:#8ea0bd;opacity:.6;pointer-events:none;z-index:4";
  document.body.appendChild(cp);
  // camera view bar: prev / next arrows + one button per view, also left/right arrow keys
