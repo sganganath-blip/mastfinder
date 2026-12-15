@@ -82,6 +82,7 @@ Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger �
 <script>I18N.apply();document.title=T("Mastepejling – retning og afstand til nærmeste master","Mast finder – bearing and distance to the nearest masts")</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="towers.js"></script>
+<script src="adr.js"></script>
 <script>
 const TW=window.TOWERS||[];
 const CAR=[{n:"3 (Hi3G)",c:"#ea580c",l:"#fb923c"},{n:"TDC",c:"#1e40af",l:"#60a5fa"},{n:"Telia / Telenor",c:"#7e22ce",l:"#c084fc"}];
@@ -184,10 +185,9 @@ async function find(){
   const m=v.match(/^\s*(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)\s*$/);
   if(m){pick(parseFloat(m[1].replace(",",".")),parseFloat(m[2].replace(",",".")),"");return}
   try{
-    const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dk&q="+encodeURIComponent(v));
-    const j=await r.json();
-    if(!j.length){    alert(T("Adressen blev ikke fundet. Prøv at skrive vej, nummer og by – eller klik på kortet.","Address not found. Try street, number and town – or click the map."));return}
-    pick(parseFloat(j[0].lat),parseFloat(j[0].lon),j[0].display_name.split(",").slice(0,3).join(","));
+    const a=await adrFind(v);
+    if(!a){    alert(T("Adressen blev ikke fundet. Skriv vej og husnummer (fx Rentemestervej 8, 2400) – eller klik på kortet.","Address not found. Type street and house number (e.g. Rentemestervej 8, 2400) – or click the map."));return}
+    pick(a.lat,a.lon,a.label);
       }catch(e){alert(T("Adressesøgningen er ikke tilgængelig lige nu. Klik på kortet i stedet.","Address search is not available right now. Click the map instead."))}
 }
 document.getElementById("go").onclick=find;
