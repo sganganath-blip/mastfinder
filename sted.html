@@ -221,7 +221,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    else if(!BL)bt='<span style="color:#94a3b8">'+T("tjekker…","checking…")+'</span>';
    else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h),sure=bl.filter(e=>e.b.h!==5);bt=sure.length?'<b style="color:#ef4444">'+T("Ja – ","Yes – ")+sure.length+T(" bygn., højeste ≈"," bldg., tallest ≈")+Math.round(sure[0].b.h)+' m</b>'+(bl.length>sure.length?'<br><span style="color:#f59e0b">+ '+(bl.length-sure.length)+T(" usikker (5 m)"," uncertain (5 m)")+'</span>':''):bl.length?'<b style="color:#f59e0b">'+T("Usikkert – ","Uncertain – ")+bl.length+T(" bygn. på 5 m (muligvis standardhøjde)"," bldg. at 5 m (possibly a default height)")+'</b>':'<span style="color:#22c55e">'+T("Ingen fundet","None found")+'</span>'}
    if(OX[j]&&OX[j].through)bt+='<br><span style="color:#38bdf8">'+T("Går gennem egen væg (≈","Passes through your own wall (≈")+OX[j].len+T(" m inde i din bygning)"," m inside your building)")+'</span>';
-   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
+   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+(r.x?' <span style="color:#fbbf24">('+T("estimat","estimate")+')</span>':'')+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
   h+='</table><div class="s" style="margin-top:6px">'+T("Terræn: Danmarks Højdemodel (DHM), Klimadatastyrelsen, CC BY 4.0. Mastehøjde er <b>ikke offentlig</b>; ","Terrain: Danish Elevation Model (DHM), Danish Agency for Climate Data, CC BY 4.0. Mast height is <b>not public</b>; ")+DEF+T(" m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje."," m is an assumption. Buildings: OpenStreetMap (OpenFreeMap), only where the height is recorded – otherwise a default figure (often 5 m); trees are not included. Red = building judged to be above the line of sight; yellow = building at exactly 5 m, which is often a default figure and therefore uncertain. An estimate, not a reliable result for signal or clear line of sight.")+'</div>';
   box.innerHTML=h;
  }
@@ -233,16 +233,40 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const feats=[],pts=[[here.lon,here.lat]];
   const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
   mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
-  best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>{
-   sel.push({t:r.t,d:r.d,k,i});
+  const list=[];
+  best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>list.push({t:r.t,d:r.d,k,i}))});
+  // Same rule as the Mast finder: while a gap between neighbouring masts exceeds 90 degrees,
+  // add the nearest mast (within 5 km) in the middle half of that gap (max 4 extra, estimates)
+  for(let n=0;n<4&&list.length;n++){
+   const bs=list.map(x=>B(here.lat,here.lon,x.t[0],x.t[1])).sort((a,b)=>a-b);
+   let gap=bs[0]+360-bs[bs.length-1],from=bs[bs.length-1];
+   for(let j=1;j<bs.length;j++)if(bs[j]-bs[j-1]>gap){gap=bs[j]-bs[j-1];from=bs[j-1]}
+   if(gap<=90)break;
+   let bx=null,fb=null;
+   for(const t of window.TOWERS){
+    if(!best[t[2]])continue;
+    const d=D(here.lat,here.lon,t[0],t[1]);
+    if(d>5000||list.some(x=>x.t===t))continue;
+    const off=(B(here.lat,here.lon,t[0],t[1])-from+360)%360;
+    const c={t,d,k:t[2],i:2,x:true};
+    if(off>gap*.25&&off<gap*.75){if(!bx||d<bx.d)bx=c}
+    else if(off>10&&off<gap-10){if(!fb||d<fb.d)fb=c}
+   }
+   bx=bx||fb;
+   if(!bx)break;
+   list.push(bx);
+  }
+  list.forEach(r=>{
+   const k=r.k;
+   sel.push(r);
    const t=r.t,b=Math.round(B(here.lat,here.lon,t[0],t[1]));
-   const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px solid #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=sel.length;
+   const el=document.createElement("div");el.style.cssText=`width:26px;height:26px;border-radius:50%;background:${CAR[k].l};border:2px ${r.x?"dashed":"solid"} #fff;color:#000;font:700 12px system-ui;display:flex;align-items:center;justify-content:center`;el.textContent=sel.length;
    const g=t[4]?"5G":(t[3]?"4G":"?");
-   const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
+   const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}${r.x?" · "+T("estimat (anden retning)","estimate (other direction)"):""}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
    mk.push(new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]).setPopup(p).addTo(m));
    feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
    pts.push([t[1],t[0]]);
-  })});
+  });
   const src=m.getSource("ln");if(src)src.setData({type:"FeatureCollection",features:feats});
   const bb=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
   m.fitBounds(bb,{padding:60,pitch:0,maxZoom:17,duration:800});
