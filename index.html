@@ -11,7 +11,7 @@
 :root{--bg:#0b1220;--card:#121c2f;--line:#22304a;--tx:#e6edf7;--mut:#8ea0bd;--acc:#38bdf8}
 *{box-sizing:border-box}
 html,body{height:100%;height:100dvh;margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-#app{display:grid;grid-template-columns:360px 1fr;height:calc(100% - 44px)}
+#app{display:grid;grid-template-columns:360px 1fr;height:calc(100% - var(--nav,52px))}
 #side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:linear-gradient(180deg,#0e182b,#0b1220)}
 header{padding:12px 14px 8px}
 h1{margin:0 0 2px;font-size:17px}
@@ -49,19 +49,17 @@ footer a{color:var(--acc)}
 #cmp{position:fixed;right:10px;top:54px;z-index:4000;width:46px;height:46px;padding:0;font-size:22px;border-radius:50%;box-shadow:0 2px 8px #0009}#cmp.live{background:#16a34a}.card .meta.s{display:none}@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}main#mapw{order:1}#side{order:2;border-right:0;border-top:2px solid var(--acc);border-radius:16px 16px 0 0}header{padding:8px 10px 4px}h1{font-size:15px}.sub{display:none}.card .meta.x{display:none}#out{padding:0 8px 8px}.lbl{font-size:11px;padding:1px 5px}}
 #loc.live{background:#16a34a;color:#fff}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
 <body><script src="nav.js"></script>
 <div id="app">
 <aside id="side">
 <header>
-<h1 data-en="Mast finder <span>· bearing and distance</span>">Mastepejling <span>· retning og afstand</span></h1>
-<div class="sub" data-en="Click the map to see the 2 nearest masts per operator with compass bearing and distance.">Klik på kortet, så vises de 2 nærmeste master pr. selskab med kompasretning og afstand.</div>
-<div class="search"><input id="q" placeholder="Adresse eller koordinat, fx Nyby 6, Dragør" data-en-ph="Address or coordinates, e.g. Nyby 6, Dragør" autocomplete="off"><button class="p" id="go" data-en="Find">Find</button><button id="loc" title="Min position" data-en-t="My position">⌖</button><button id="cmp" title="Kompas" data-en-t="Compass">🧭</button><button id="camb" title="Kamera: se hvor masten er" data-en-t="Camera: see where the mast is" style="display:none">📷</button></div>
-<div class="chips" id="chips"></div>
-<div class="chips" id="modes"></div>
+<div class="search"><input id="q" type="search" placeholder="Adresse, fx Nyby 6, Dragør" data-en-ph="Address, e.g. Nyby 6, Dragør" autocomplete="off" aria-label="Adresse"><button class="p ib" id="go" title="Søg" data-en-t="Search" aria-label="Søg"></button><button class="ib" id="loc" title="Min position" data-en-t="My position" aria-label="Min position"></button><button class="ib" id="cmp" title="Kompas" data-en-t="Compass" aria-label="Kompas"></button><button class="ib" id="camb" title="Kamera: se hvor masten er" data-en-t="Camera: see where the mast is" style="display:none"></button></div>
+<details class="flt"><summary data-en="Filter">Filter</summary><div class="chips" id="chips"></div>
+<div class="chips" id="modes"></div></details>
 </header>
-<div id="out"><div class="hint" data-en="<b>No masts shown yet.</b><br>Click a spot on the map – or search an address – to see the nearest masts and which way to point.">
-<b>Ingen master vises endnu.</b><br>Klik et sted på kortet – eller søg en adresse – for at se de nærmeste master og hvilken vej, du skal pege.</div></div>
+<div id="out"><div class="hint" data-en="Tap the map, or search an address.">Tryk på kortet, eller søg en adresse.</div></div>
 <footer><details data-en="<summary>What do the bands (MHz) mean?</summary>
 <table style='border-collapse:collapse;font-size:13px'><tr><th align='left'>Band</th><th align='left'>Typical role</th><th align='left'>Obstacles</th></tr>
 <tr><td>700 / 800 / 900</td><td>Long range, good indoors. Lower speed (channels about 5–20 MHz).</td><td>Matter little</td></tr>
@@ -77,7 +75,7 @@ Width is the <b>operator's total allocation</b>, not what a given mast uses – 
 Bredde er <b>selskabets samlede tildeling</b>, ikke hvad en given mast bruger – det kender siden ikke. Tal fra pressedækning af 5G-auktionen 2021 (MereMobil, RCR Wireless) – ikke kontrolleret mod Energistyrelsens register. Kanalbredder for 4G-bånd er typiske værdier, ikke målt. Hastighed afhænger også af belastning og tidspunkt.
 </details><details data-en="<summary>Source and caveats</summary>Source: Mastedatabasen (Danish mast register). Bearing and distance are straight-line, calculated from the coordinates – <b>not</b> a guarantee of clear line of sight (height, terrain and buildings are unknown). Bearing is relative to true north. Map © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>.<br>Errors or suggestions? <a href='https://github.com/sganganath-blip/mastfinder/issues/new' target='_blank' rel='noopener'>Send feedback</a> (needs a free GitHub account)."><summary>Kilde og forbehold</summary>Kilde: Mastedatabasen. Retning og afstand er luftlinje, regnet ud fra koordinaterne – <b>ikke</b> en garanti for fri sigtelinje (højde, terræn og bygninger kendes ikke). Retning er mod sand nord. Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>Fejl eller forslag? <a href="https://github.com/sganganath-blip/mastfinder/issues/new" target="_blank" rel="noopener">Giv besked / Feedback</a> (kræver en gratis GitHub-konto).</details></footer>
 </aside>
-<main id="mapw"><div id="map"></div><div id="map3d"></div><button id="b3d" title="Skift mellem 2D-kort og 3D-visning" data-en-t="Switch between 2D map and 3D view">3D</button></main>
+<main id="mapw"><div id="map"></div><div id="map3d"></div><button id="b3d" title="Skift mellem 2D-kort og 3D-visning" data-en-t="Switch between 2D map and 3D view" aria-label="3D"></button></main>
 </div>
 <script>I18N.apply();document.title=T("Mastepejling – retning og afstand til nærmeste master","Mast finder – bearing and distance to the nearest masts")</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -100,7 +98,7 @@ function dist(a,b,c,d){const p=(c-a)*RAD,l=(d-b)*RAD,x=Math.sin(p/2)**2+Math.cos
 function brg(a,b,c,d){const p1=a*RAD,p2=c*RAD,dl=(d-b)*RAD;const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)/RAD+360)%360}
 const fd=m=>m<1000?Math.round(m)+" m":(m/1000).toLocaleString(T("da-DK","en-GB"),{maximumFractionDigits:2})+" km";
 const card=b=>CARD[Math.round(b/22.5)%16];
-const dial=(b,c)=>`<svg viewBox="-40 -40 80 80" width="60" height="60" class="dl" data-b="${b}"><circle r="36" fill="#0a1424" stroke="#2a3b5c" stroke-width="2"/>${[0,90,180,270].map(a=>`<line x1="0" y1="-36" x2="0" y2="-30" stroke="#5b6f93" stroke-width="2" transform="rotate(${a})"/>`).join("")}<text y="-18" text-anchor="middle" font-size="10" fill="#8ea0bd" font-weight="700">N</text><g transform="rotate(${b})"><polygon points="0,-30 6,2 0,-3 -6,2" fill="${c}"/><polygon points="0,30 4,2 0,-3 -4,2" fill="#3a4a6a"/></g><circle r="3" fill="#fff"/></svg>`;
+const dial=(b,c)=>`<svg viewBox="-40 -40 80 80" width="60" height="60" class="dl" data-b="${b}"><circle r="36" fill="#f4f6f9" stroke="#c3cbd9" stroke-width="2"/>${[0,90,180,270].map(a=>`<line x1="0" y1="-36" x2="0" y2="-30" stroke="#5b6f93" stroke-width="2" transform="rotate(${a})"/>`).join("")}<text y="-18" text-anchor="middle" font-size="10" fill="#8ea0bd" font-weight="700">N</text><g transform="rotate(${b})"><polygon points="0,-30 6,2 0,-3 -6,2" fill="${c}"/><polygon points="0,30 4,2 0,-3 -4,2" fill="#3a4a6a"/></g><circle r="3" fill="#172033"/></svg>`;
 
 const MAXD=20000;
 function nearest(lat,lon){
@@ -149,7 +147,8 @@ function pick(lat,lon,label,live){
   const pts=[[lat,lon]];
   L.marker([lat,lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000}).addTo(layer);
   const out=document.getElementById("out");
-  let h=`<div id="aim"></div><div class="pt"><b>${T("Valgt punkt","Selected point")}</b>${label?" · "+esc(label):""}<br>${lat.toFixed(6)}, ${lon.toFixed(6)}</div>`;
+  let h=`<div id="aim"></div><div class="pt"><b>${T("Valgt sted","Your spot")}</b>${label?" · "+esc(label):""}</div>`;
+  if(window.GD&&AIM&&!ROT&&head==null)GD.set(1,T("Disse master er tættest på. Tryk på en for at se den på kortet.","These masts are closest. Tap one to see it on the map."));
   if(!res.length)h+=`<div class="hint">${T("Ingen master inden for 20 km med de valgte filtre (eller intet selskab valgt).","No masts within 20 km with the chosen filters (or no operator selected).")}</div>`;
   else{const miss=CAR.map((c,k)=>on[k]&&!res.some(r=>r.k===k)?c.n:"").filter(Boolean);if(miss.length)h+='<div class="hint">'+T("Ingen mast inden for 20 km: ","No mast within 20 km: ")+miss.join(", ")+T(". Længere væk vises ikke (data kan mangle).",". Further away is not shown (data may be missing).")+'</div>'}
   res.forEach((r,n)=>{
@@ -164,7 +163,7 @@ function pick(lat,lon,label,live){
     const bands=[...new Set([...t[5],...t[6]])].sort((a,b)=>a-b).map(x=>`<span class="tag">${x} MHz</span>`).join("");
     const hi=t[4]&&t[6].some(x=>x>=3300);
     const adv=hi?T("5G på 3500 MHz: frit udsyn og højde betyder meget (rettesnor, ikke målt).","5G on 3500 MHz: line of sight and height matter a lot (rule of thumb, not measured)."):t[4]?T("5G kun på lavere bånd: forhindringer betyder mindre.","5G on lower bands only: obstacles matter less."):T("Kun 4G: forhindringer betyder mindre.","4G only: obstacles matter less.");
-    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>${T("mast","mast")} ${n+1} · ${r.x?T("anden retning (estimat)","other direction (estimate)"):r.i?T("nr. 2 for selskabet","operator's 2nd nearest"):T("selskabets nærmeste","operator's nearest")}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||T("adresse ukendt","address unknown")} · ${esc(t[8])}</div><div class="meta x">${T("Fra masten tilbage til dig: ","From the mast back to you: ")}${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#fbbf24">${adv}</div></div></div>`;
+    h+=`<div class="card" style="--c:${CAR[r.k].l}" data-i="${n}"><div>${dial(r.b,CAR[r.k].l)}</div><div><h3>${CAR[r.k].n}<em>${T("mast","mast")} ${n+1} · ${r.x?T("anden retning (estimat)","other direction (estimate)"):r.i?T("nr. 2 for selskabet","operator's 2nd nearest"):T("selskabets nærmeste","operator's nearest")}</em></h3><div class="big">${Math.round(r.b)}° <small>${card(r.b)} · ${fd(r.d)}</small></div><div class="meta x">${esc(t[7])||T("adresse ukendt","address unknown")} · ${esc(t[8])}</div><div class="meta x">${T("Fra masten tilbage til dig: ","From the mast back to you: ")}${Math.round(r.r)}° ${card(r.r)}</div><div>${tech}${bands}</div><div class="meta" style="color:#92400e">${adv}</div></div></div>`;
   });
   out.innerHTML=h;AIM=res.slice();renderAim();if(window.r3d)window.r3d();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
@@ -211,18 +210,19 @@ if(navigator.permissions&&navigator.permissions.query&&!location.hash)navigator.
 let head=null;var AIM=[],AIMSEL=0;
 function renderAim(){const el=document.getElementById("aim");if(!el)return;
   if(!AIM.length){el.innerHTML="";return}
-  if(head==null){el.innerHTML='<div class="hint" style="margin-bottom:10px">'+T("🧭 Tryk på kompas-knappen foroven, så peger pilene fra din telefon mod den valgte mast. Hold telefonen vandret, med toppen fremad.","🧭 Press the compass button at the top right, and the arrows will point from your phone towards the chosen mast. Hold the phone flat, top pointing forward.")+'</div>';return}
+  if(head==null){el.innerHTML="";if(window.GD)GD.set(1,T("Nærmeste master er nedenfor. Tryk på kompasset ved søgefeltet for at pege med telefonen.","Closest masts are below. Tap the compass next to the search box to aim with your phone."));return}
   if(AIMSEL>=AIM.length)AIMSEL=0;
   const r=AIM[AIMSEL],n=AIMSEL,d=((r.b-head+540)%360)-180,a=Math.abs(d),ok=a<10,c=CAR[r.k].l;
-  const txt=ok?T("✓ Du peger mod mast ","✓ You are pointing at mast ")+(n+1):T("Drej ","Turn ")+Math.round(a)+T("° mod ","° to the ")+(d>0?T("højre","right"):T("venstre","left"));
-  const tabs=AIM.map((q,i)=>`<button class="mt" onclick="AIMSEL=${i};renderAim()" style="flex:1 1 28%;padding:8px;border-radius:10px;border:2px solid ${CAR[q.k].l};background:${i==n?CAR[q.k].l:"transparent"};color:${i==n?"#0b1220":"#fff"};font-weight:700;font-size:15px">${T("Mast ","Mast ")}${i+1}</button>`).join("");
-  const rb=`<button onclick="ROT=!ROT;rotApply();renderAim()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:2px solid #38bdf8;background:${ROT?"#38bdf8":"transparent"};color:${ROT?"#0b1220":"#fff"};font-weight:700">${ROT?T("Kortet roterer – tryk på kortet for at gå tilbage","Map is rotating – tap the map to go back"):T("🧭 Roter kortet efter telefonen","🧭 Rotate the map with the phone")}</button>`;
+  const txt=ok?T("Du peger mod mast ","You are pointing at mast ")+(n+1):T("Drej ","Turn ")+Math.round(a)+T("° mod ","° to the ")+(d>0?T("højre","right"):T("venstre","left"));
+  if(window.GD)GD.set(ok?3:2,ok?T("Peg antennen i denne retning.","Point your antenna this way."):T("Drej telefonen, til pilen peger lige op.","Turn the phone until the arrow points straight up."));
+  const tabs=AIM.map((q,i)=>`<button class="mt" onclick="AIMSEL=${i};renderAim()" style="flex:1 1 28%;padding:8px;border-radius:10px;border:2px solid ${CAR[q.k].l};background:${i==n?CAR[q.k].l:"#fff"};color:#172033;font-weight:700;font-size:15px">${T("Mast ","Mast ")}${i+1}</button>`).join("");
+  const rb=`<button onclick="ROT=!ROT;rotApply();renderAim()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:2px solid #1c4fd7;background:${ROT?"#1c4fd7":"#fff"};color:${ROT?"#fff":"#172033"};font-weight:700">${ROT?T("Kortet drejer med dig – tryk på kortet for nord op","Map turns with you – tap the map for north up"):T("Drej kortet med telefonen","Turn the map with the phone")}</button>`;
   const card1=`<div style="display:flex;align-items:center;gap:14px;margin-top:8px;padding:12px;border-radius:10px;border:2px solid ${ok?"#22c55e":c};background:${ok?"rgba(34,197,94,.15)":"transparent"}"><svg width="84" height="84" viewBox="-22 -22 44 44" style="flex:none"><circle r="20" fill="none" stroke="#475569" stroke-width=".8"/><g transform="rotate(${d})"><path d="M0 -18 L10 8 L0 3 L-10 8 Z" fill="${ok?"#22c55e":c}"/></g></svg><div><b style="font-size:17px">${txt}</b><br><small>${CAR[r.k].n} · ${Math.round(r.b)}° ${card(r.b)} · ${fd(r.d)}</small></div></div>`;
   const k2=AIMSEL+"|"+ROT+"|"+AIM.length+"|"+(AIM[0]?AIM[0].b:"");
   if(el.dataset.k!==k2||!document.getElementById("aimcard")){el.dataset.k=k2;
     el.innerHTML=`<div style="margin-bottom:12px"><b>${T("Peg med telefonen","Aim with the phone")}</b> <small style="opacity:.7">${T("(top af telefonen = pilens retning)","(top of the phone = arrow direction)")}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${tabs}</div><div id="aimcard"></div>${rb}</div>`}
   document.getElementById("aimcard").innerHTML=card1;
-  document.querySelectorAll("#aim .mt").forEach((b,i)=>{const q=AIM[i];if(!q)return;const ok=i===AIMSEL&&Math.abs(((q.b-head+540)%360)-180)<10;b.style.borderColor=ok?"#22c55e":CAR[q.k].l;b.style.background=ok?"#22c55e":(i===AIMSEL?CAR[q.k].l:"transparent");b.style.color=(ok||i===AIMSEL)?"#0b1220":"#fff";b.style.borderWidth=ok?"5px":"2px";b.style.boxShadow=ok?"0 0 10px #22c55e":"none"})}
+  document.querySelectorAll("#aim .mt").forEach((b,i)=>{const q=AIM[i];if(!q)return;const ok=i===AIMSEL&&Math.abs(((q.b-head+540)%360)-180)<10;b.style.borderColor=ok?"#22c55e":CAR[q.k].l;b.style.background=ok?"#22c55e":(i===AIMSEL?CAR[q.k].l:"#fff");b.style.color="#172033";b.style.borderWidth=ok?"5px":"2px";b.style.boxShadow=ok?"0 0 10px #22c55e":"none"})}
 var ROT=false,swallow=false;
 function rotApply(){const m=document.getElementById("map"),w=document.getElementById("mapw");
   if(!ROT||head==null){m.classList.remove("rot");m.style.cssText="";map.invalidateSize();map.options.touchZoom=true;map.dragging.enable();map.doubleClickZoom.enable();return}
@@ -331,9 +331,31 @@ function init(){
 b.onclick=()=>{
   is3=!is3;
   el.style.display=is3?"block":"none";m2.style.visibility=is3?"hidden":"visible";
-  b.textContent=is3?"2D":"3D";
+  b.innerHTML=is3?"<b>2D</b>":ic("cube");
   if(is3){if(!m3)init();else{m3.resize();draw()}}else map.invalidateSize();
 };
+})();
+</script>
+<script>
+(function(){
+ const set=(id,n)=>{const e=document.getElementById(id);if(e)e.innerHTML=ic(n)};
+ set("go","search");set("loc","locate");set("cmp","compass");set("camb","camera");set("b3d","cube");
+ const out=document.getElementById("out");
+ window.GD=guide(document.getElementById("side"),[T("Vælg sted","Pick a spot"),T("Se master","See masts"),T("Peg antennen","Aim")]);
+ out.parentNode.insertBefore(GD.el,out);
+ const hdr=document.querySelector("#side>header"),sh=()=>document.documentElement.style.setProperty("--hh",hdr.offsetHeight+"px");
+ sh();addEventListener("resize",sh);hdr.addEventListener("toggle",sh,true);
+ GD.set(0,T("Tryk på kortet, eller søg en adresse.","Tap the map, or search an address."));
+ const ft=document.querySelector("footer"),cp=document.getElementById("cprt");if(ft&&cp)ft.appendChild(cp);
+ if(window.AIM&&AIM.length)GD.set(1,T("Nærmeste master er nedenfor. Tryk på kompasset ved søgefeltet for at pege med telefonen.","Closest masts are below. Tap the compass next to the search box to aim with your phone."));
+ welcome({brand:"Mastfinder",brandIcon:"mast",
+  title:T("Peg din antenne mod den rigtige mast.","Point your antenna at the right mast."),
+  lead:T("Se de nærmeste mobilmaster, og hvilken vej de ligger.","See the nearest mobile masts and which way they lie."),
+  cta:T("Find master ved mig","Find masts near me"),
+  steps:[["pin",T("Vælg sted","Pick a spot"),T("Brug din position, eller tryk på kortet.","Use your position, or tap the map.")],["mast",T("Se de nærmeste master","See the nearest masts"),T("Afstand og retning for hvert selskab.","Distance and direction for each operator.")],["compass",T("Peg","Aim"),T("Telefonens kompas viser vejen.","The phone compass shows the way.")]],
+  more:[["sted.html","cube",T("Dit sted i 3D","Your place in 3D")],["signal.html","eye",T("Frit udsyn eller afstand?","Distance or clear view?")]],
+  fine:T("Gratis og ikke-kommercielt. Retning og afstand er luftlinje; højde og bygninger kendes ikke.","Free and non-commercial. Bearing and distance are straight-line; height and buildings are unknown."),
+  start:function(){const l=document.getElementById("loc");if(wid==null){lastP=null;startLive(false)}}});
 })();
 </script>
 <script>I18N.apply()</script>
