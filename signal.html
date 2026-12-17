@@ -25,8 +25,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 .mb{background:#111a2e;color:#e5e7eb;border:1px solid #243049;border-radius:6px;padding:5px 14px;cursor:pointer}.mb.on{background:#2563eb;border-color:#2563eb}
 .wv{fill:none;stroke-width:2;animation:w 2.4s linear infinite}
 </style><link rel="stylesheet" href="ui.css"></head><body><script src="nav.js"></script><div class="w">
-<h1 data-en="Distance or clear line of sight? What matters most for 4G/5G">Afstand eller frit udsyn? Hvad betyder mest for 4G/5G</h1>
-<div class="s" data-en="Schematic picture. Free-space loss is physics; obstacles and speeds are illustrative model values (not measured, see the note at the bottom).">Skematisk billede. Fri-rum-dæmpning er fysik; forhindringer og hastigheder er illustrative modelværdier (ikke målt, se noten nederst).</div>
+<h1 data-en="Signal: distance and obstacles">Signal: afstand og forhindringer</h1>
 <div class="ctl" id="ctl">
 <div><label><span data-en="Distance to mast:">Afstand til mast:</span> <b id="dv"></b></label><input id="d" type="range" min="0.1" max="10" step="0.1" value="1"></div>
 <div><label data-en="Type and band">Type og bånd</label><select id="f">
@@ -35,7 +34,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 <div><label data-en="What is in between?">Hvad er der imellem?</label><select id="o">
 <option value="0" data-en="Clear line of sight">Frit udsyn</option><option value="1" data-en="Trees">Træer</option><option value="2" selected data-en="Brick wall / indoors">Murvæg / indendørs</option><option value="3" data-en="Building + indoors">Bygning + indendørs</option></select></div>
 </div>
-<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb" data-en="3D (learning)">3D (læring)</button> <a class="mb" href="sted.html" style="text-decoration:none;display:inline-block" data-en="3D (your place) →">3D (dit sted) →</a> <span id="h3" style="display:none"><span class="s" data-en="Drag to rotate, wheel/pinch to zoom. Blue/purple rings = main mast, orange rings = alternative mast. Both transmit.">Træk for at dreje, hjul/knib for at zoome. Blå/lilla ringe = hovedmast, orange ringe = alternativ mast. Begge sender.</span><br><span id="n3" class="s"></span></span></div>
+<div style="margin-top:10px"><button id="m2" class="mb on">2D</button> <button id="m3" class="mb" data-en="3D (learning)">3D (læring)</button> <a class="mb" href="sted.html" style="text-decoration:none;display:inline-block" data-en="3D (your place) →">3D (dit sted) →</a> <span id="h3" style="display:none"><span id="n3" class="s"></span></span></div>
 <svg id="v" viewBox="0 0 900 330"></svg>
 <div id="v3" style="display:none;width:100%;height:460px;margin-top:10px;border:1px solid #243049;border-radius:10px;overflow:hidden;touch-action:none"></div>
 <div class="row">
@@ -45,6 +44,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </div>
 <table><tr><th data-en="One wall equals distance ×">Én væg svarer til afstand ×</th><th>700 MHz</th><th>1800 MHz</th><th>2600 MHz</th><th>3500 MHz</th></tr>
 <tr><td data-en="(10 / 14 / 17 / 22 dB) – upper estimate">(10 / 14 / 17 / 22 dB) – øvre overslag</td><td>≈ 3×</td><td>≈ 5×</td><td>≈ 7×</td><td>≈ 12×</td></tr></table>
+<details style="margin-top:14px"><summary data-en="More: bands, tuning, measuring, notes">Mere: bånd, tuning, måling, noter</summary>
 <div class="n" id="sec" style="font-size:13px;color:#cbd5e1">
 <h2 style="font-size:16px;color:#e5e7eb;margin:18px 0 6px">1. Frekvensbånd: 4G (LTE) og 5G</h2>
 Lave frekvenser går langt og gennem vægge, men har mindre kapacitet. Høje frekvenser er hurtigere, men kortere og dårligere gennem vægge. 5G bruger både lave bånd (fx 700 MHz) og højere (fx 3500 MHz).
@@ -87,8 +87,8 @@ Routerens statusside viser typisk RSRP, RSRQ og SINR. Tommelfingerregel (HiCellT
 Dansk baseline (Opensignal, feb. 2026): 5G download 229–287 Mbit/s, upload 28–36; samlet download 103–119, upload 15–20 Mbit/s. Annoncerede maksimum (YouSee/Telmore m.fl.): 5G op til 950–1000/90–200, 4G ca. 71/43.<br>
 Skønnet hastighed her er en illustrativ model – IKKE en måling. Antagelser (ikke fra kilder): download falder lineært fra 92 til 128 dB; upload falder hurtigere (fra 92 til 122 dB, fordi routeren kun sender med ca. 23 dBm – 6 dB-forskellen er mit skøn); loftet pr. bånd er Opensignal-gennemsnit (4G 1800/2600: 119/20, 5G 3500: 287/36), mens 700 MHz-loftet (80/15) er mit skøn; forhindringsdæmpning er typiske lærebogsværdier. Fri-rum-formlen er fysik, men i byer falder signalet hurtigere end fri-rum, så virkelige tal er normalt lavere – især for 5G 3500 MHz over få km (dér er modellen for optimistisk), og "væg = N× afstand" er et øvre overslag. Mastehøjde, retning og effekt findes ikke i data, og om en bestemt væg blokerer en bestemt mast kan kun måles på stedet (RSRP/SINR i routeren).<br>
 Regel: 5G på 3500 MHz mister mest bag en væg – en mast 300 m væk bag en væg kan give dårligere signal end en 3 km væk med frit udsyn. Lave bånd (700/800 MHz) tåler vægge bedst.<br>
-Bemærk: en 4G/5G-router vælger som standard selv mast og bånd og falder tilbage til 4G, hvis 5G er for svag (som i modellen ovenfor). Mange (ikke alle) routere kan også tunes manuelt, fx låses til ét bånd eller en bestemt mast, eller sættes til kun 4G eller 5G, hvis det giver en mere stabil forbindelse – det afhænger af routermodel og indstillinger. Routeren kan ikke flytte sig eller vende antennen; placering ved et vindue og evt. en udendørs antenne gør stadig forskellen. Hvad lejede/udlånte routere fra en bestemt udbyder tillader, er ikke undersøgt her.
-</div></div>
+Bemærk: en 4G/5G-router vælger som standard selv mast og bånd og falder tilbage til 4G, hvis 5G er for svag (som i modellen ovenfor). Mange (ikke alle) routere kan også tunes manuelt, fx låses til ét bånd eller en bestemt mast, eller sættes til kun 4G eller 5G, hvis det giver en mere stabil forbindelse – det afhænger af routermodel og indstillinger. Routeren kan ikke flytte sig eller vende antennen; placering ved et vindue og evt. en udendørs antenne gør stadig forskellen. og sættes til kun 4G eller 5G. Hvad lejede/udlånte routere fra en bestemt udbyder tillader, er ikke undersøgt her.
+</div></details></div>
 <script>
 I18N.apply();document.title=T("Afstand eller frit udsyn? – 4G/5G","Distance or clear line of sight? – 4G/5G");
 if(LANG==="en"){

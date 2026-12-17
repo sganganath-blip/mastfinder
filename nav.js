@@ -32,7 +32,7 @@
  cp.textContent=en?"© 2026 MiraiTech Denmark. Addresses and terrain (DHM): Klimadatastyrelsen (CC BY 4.0). Mast data: Mastedatabasen, Digitaliseringsstyrelsen (CC0), may be outdated. Free, non-commercial tool.":"© 2026 MiraiTech Denmark. Adresser og terræn (DHM): Klimadatastyrelsen (CC BY 4.0). Mastedata: Mastedatabasen, Digitaliseringsstyrelsen (CC0), kan være forældet. Gratis, ikke-kommercielt værktøj.";
  cp.style.cssText="position:fixed;left:6px;bottom:2px;font:10px system-ui,sans-serif;opacity:.7;pointer-events:none;z-index:4";
  document.body.appendChild(cp);
- document.addEventListener("DOMContentLoaded",function(){if(!document.querySelector("footer"))document.body.appendChild(cp)});
+ var mvc=function(){if(!document.querySelector("footer"))document.body.appendChild(cp)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mvc);window.addEventListener("load",mvc);
  // Start screen. cfg: brand, brandIcon, title, lead, cta, steps[[icon,title,text]], more[[href,icon,text]], fine, start()
  window.welcome=function(cfg){
   var show=home||(!/[?&](lat|lon|go|q)=/.test(location.search)&&!location.hash);

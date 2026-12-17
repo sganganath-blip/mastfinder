@@ -155,8 +155,6 @@ function pick(lat,lon,label,live){
     const c=CAR[r.k].l,t=r.t;
     pts.push([t[0],t[1]]);
     L.polyline([[lat,lon],[t[0],t[1]]],{color:c,weight:4,opacity:1,dashArray:r.i?"2 8":"10 8"}).addTo(layer);
-    const mid=[(lat+t[0])/2,(lon+t[1])/2];
-    L.marker(mid,{icon:L.divIcon({className:"",html:`<div class="lbl" style="--c:${c}">${Math.round(r.b)}° · ${fd(r.d)}</div>`,iconSize:null}),interactive:false}).addTo(layer);
     const mk=L.marker([t[0],t[1]],{icon:L.divIcon({className:"",html:`<div class="tw" style="--c:${c}">${n+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(layer);
     mk.bindPopup(`<b>${CAR[r.k].n}</b><br>${esc(t[7])}<br>Mast ${esc(t[8])}`);
     const tech=[t[3]?"4G":"",t[4]?"5G":""].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join("");

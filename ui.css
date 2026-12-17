@@ -83,6 +83,7 @@ html,body{overflow-x:hidden}
 #side,#out,header{min-width:0}
 .search{display:flex;gap:6px}
 .search input{flex:1 1 0;min-width:0;width:0}
+@media(orientation:landscape) and (max-height:540px){.w>h1{font-size:17px!important;margin:8px 0 2px!important}.w>h1+.s:not(#h4){display:none}#h4{margin-top:4px!important}}
 #cprt{position:static!important;padding:8px 14px;pointer-events:auto!important;font-size:10.5px!important}
 .guide{padding:10px 14px 8px;background:#fff;border-bottom:1px solid var(--line)}
 .guide ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
