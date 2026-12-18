@@ -65,6 +65,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #cmp.live{background:var(--acc);color:#fff}
 #adj{position:absolute;right:10px;top:calc(162px + env(safe-area-inset-top));z-index:6;display:none}
 html.adjm #adj{display:block;background:var(--acc)}
+#win{position:absolute;right:10px;top:calc(212px + env(safe-area-inset-top));z-index:6;display:none}
+html.adjm #win{display:block}#win.live{background:var(--acc)}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
 </style></head><body>
 <div id="app">
@@ -76,6 +78,7 @@ html.adjm #adj{display:block;background:var(--acc)}
  </div>
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
  <button class="ib" id="adj" aria-label="Flyt router">📌</button>
+ <button class="ib" id="win" aria-label="Vindue">🪟</button>
  <div id="hint"></div><div id="msg"></div>
  <div id="stage">
   <div id="track">
@@ -111,7 +114,7 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=6";
+F[0].src="sted.html?embed=1&v=8";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
@@ -144,6 +147,7 @@ $("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.
 function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
 function setPlace(lat,lon,fromMap){
  place={lat,lon};rh=null;best=0;seenMast=false;win("place");
+ if(!fromMap&&winH!=null){winH=null;$("win").classList.remove("live");F[0].contentWindow.postMessage({t:"win",h:null},"*")}
  if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");else F[0].contentWindow.postMessage({t:"rh",v:2},"*");
  $("go").disabled=false;setTimeout(()=>win("masts"),900);hint()}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
@@ -175,6 +179,12 @@ $("cmp").onclick=async()=>{
  try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return}}catch(e){return}
  cmpOn=true;$("cmp").classList.add("live");addEventListener("deviceorientationabsolute",hs,true);addEventListener("deviceorientation",hs,true);
  setTimeout(()=>{if(cmpOn&&hd==null)$("hint").textContent=T("Ingen kompas-signal fra denne enhed","No compass signal from this device")},2500)};
+let winH=null;
+$("win").onclick=()=>{
+ if(winH!=null){winH=null;$("win").classList.remove("live");F[0].contentWindow.postMessage({t:"win",h:null},"*");$("hint").textContent=T("Vindue fjernet","Window cleared");return}
+ if(!cmpOn||hd==null){$("hint").textContent=T("Tænd 🧭, vend dig mod vinduet, og tryk 🪟 igen","Turn on 🧭, face the window, then tap 🪟 again");if(!cmpOn)$("cmp").click();return}
+ winH=hd;$("win").classList.add("live");F[0].contentWindow.postMessage({t:"win",h:winH},"*");
+ $("hint").textContent=T("Vindue sat mod ","Window set facing ")+Math.round(winH)+"° – "+T("master bag dig er sat lavere","masts behind you are ranked lower")};
 $("adj").onclick=()=>{show(0);adjm=true;hint();setTimeout(()=>F[0].contentWindow.postMessage({t:"adjust"},"*"),120)};
 drawAch();show(0);
 </script></body></html>

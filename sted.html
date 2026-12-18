@@ -22,8 +22,8 @@ svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-ra
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </style>
-<link rel="stylesheet" href="ui.css?v=6">
-</head><body><script src="nav.js?v=6"></script><div class="w">
+<link rel="stylesheet" href="ui.css?v=8">
+</head><body><script src="nav.js?v=8"></script><div class="w">
 <h1 data-en="Your place: masts and buildings in 3D">Dit sted: master og bygninger i 3D</h1>
 <div class="s" data-en="Pick a place: see the nearest masts and the buildings in between. An overview, not a forecast.">Vælg et sted: se de nærmeste master og bygningerne imellem. Et overblik, ikke en prognose.</div>
 <div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb" data-en="Use my location">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" data-en-ph="Search address or town…" style="width:220px"> <button id="adrb" class="mb" data-en="Search">Søg</button> <label style="display:inline"><span data-en="Floor:">Etage:</span> <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> <span data-en="(0 = ground floor)">(0 = stue)</span></label> <label style="display:inline"><span data-en="My router:">Min router:</span> <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> <span data-en="m above ground">m over terræn</span></label> <span id="st"></span><div id="inf4"></div><br><details style="margin-top:8px"><summary data-en="How it works">Sådan virker det</summary><span data-en="Use your location, search an address or tap the small map to choose a place. Choose your floor (about 3 m per floor + 2 m) or type the router height yourself. The 3D view shows the nearest masts in their true direction and distance (colour = operator). Heights are exaggerated so they can be seen. This is an overview, <b>not</b> a signal forecast: mast height is not public, so clear line of sight cannot be determined.">Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</span></details></div>
@@ -46,7 +46,8 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  const fd=x=>x<1000?Math.round(x)+" m":(x/1000).toFixed(1)+" km";
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function msg(t){$("st").textContent=t}
- const DEF=25;
+ const DEF=35;
+ function MH(r){if(!BL||BL==="far")return DEF;const b=BL.find(q=>inPoly(r.t[1],r.t[0],q.ring));return b?b.h+1:DEF}
  let tok=0,last5=null,S5=null,Z=null,BL=null,BK=null,CUR=null,btok=0;
  const inPoly=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
  function loadB(){
@@ -74,11 +75,13 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    }});
   return best&&best.d<=20?best:null;
  }
- let OX=[];
+ let OX=[],WB=[];
+ window.WIN=null;
+ function wbehind(){const P=CUR.here;WB=CUR.sel.map(r=>{if(window.WIN==null)return false;const b=B(P.lat,P.lon,r.t[0],r.t[1]);return Math.abs((b-window.WIN+540)%360-180)>80})}
  function analyze(){
   const {here:P,sel}=CUR,rh=parseFloat($("rh").value)||0,res=[],own=ownOf();OX=[];
   sel.forEach((r,j)=>{
-   const Q=r.t,n=Math.max(8,Math.ceil(r.d/4)),zH=Z[0]+rh,zM=Z[j+1]+DEF,hit=new Map();
+   const Q=r.t,n=Math.max(8,Math.ceil(r.d/4)),zH=Z[0]+rh,zM=Z[j+1]+MH(r),hit=new Map();
    let inside=0,exitLine=null;
    for(let i=0;i<n;i++){
     const u=(i+.5)/n,lat=P.lat+(Q[0]-P.lat)*u,lon=P.lon+(Q[1]-P.lon)*u;
@@ -99,9 +102,9 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  }
  function paint(){
   if(!Z||!CUR)return;
-  BK=(BL&&BL!=="far")?analyze():null;
+  BK=(BL&&BL!=="far")?analyze():null;wbehind();
   if(BK&&LIM===null){
-   const j=CUR.sel.findIndex((r,j)=>!(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5));
+   const j=CUR.sel.findIndex((r,j)=>!WB[j]&&!(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5));
    const k=Math.max(3,j+1);
    if(j>=0&&k<CUR.sel.length){LIM=k;draw();return}
    LIM=0;
@@ -167,17 +170,17 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   [-8,8].forEach(ax=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,16,6),gm);an.position.set(ax,Y(zh)+Math.max(rh*vs,6)+16,-5);g.add(an)});
   const dl=label(T("Din router","Your router"),z?Math.round(z[0]+rh)+" m":"","#22c55e");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+50,0);dl.scale.set(84,23,1);g.add(dl);
   let bestJ=-1;
-  if(!BK)sel.forEach((r,j)=>{if(!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});
-  if(BK){sel.forEach((r,j)=>{const blocked=(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5);if(!blocked&&!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(bestJ<0)sel.forEach((r,j)=>{if(bestJ<0||r.d<sel[bestJ].d)bestJ=j})}
+  if(!BK)sel.forEach((r,j)=>{if(!r.x&&!WB[j]&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(!BK&&bestJ<0)sel.forEach((r,j)=>{if(!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});
+  if(BK){sel.forEach((r,j)=>{const blocked=WB[j]||(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5);if(!blocked&&!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(bestJ<0)sel.forEach((r,j)=>{if(bestJ<0||r.d<sel[bestJ].d)bestJ=j})}
   try{parent!==window&&parent.postMessage({t:"best",n:bestJ+1,ready:bestJ>=0},"*")}catch(e){}
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
-   const tz=z?z[j+1]:0,base=Y(tz),top=base+DEF*vs,col=CAR[r.k].l;
+   const tz=z?z[j+1]:0,base=Y(tz),top=base+MH(r)*vs,col=CAR[r.k].l;
    if(z&&base>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(4,4,base,8),new THREE.MeshLambertMaterial({color:0x475569}));p.position.set(x,base/2,zz);g.add(p)}
-   const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4.5,DEF*vs,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(x,base+DEF*vs/2,zz);g.add(tw);
+   const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4.5,MH(r)*vs,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(x,base+MH(r)*vs/2,zz);g.add(tw);
    const hd=new THREE.Mesh(new THREE.BoxGeometry(14,10,14),new THREE.MeshLambertMaterial({color:new THREE.Color(col)}));hd.position.set(x,top+5,zz);g.add(hd);
    for(let i=0;i<3;i++){const rg=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,top+5,zz);rg.userData.max=70;g.add(rg);s.rings.push(rg)}
-   const blkR=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h!==5),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h===5);
+   const blkR=WB[j]||BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h!==5),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h===5);
    const blk=blkR||blkA;
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blkR?"#ef4444":blkA?"#f59e0b":col)}));g.add(ln);
    if(j===bestJ){const A=new THREE.Vector3(x,top+5,zz),Bv=new THREE.Vector3(0,ry,0),len=A.distanceTo(Bv),cy=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,len,10),new THREE.MeshBasicMaterial({color:0x22c55e}));cy.position.copy(A).add(Bv).multiplyScalar(.5);cy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(cy)}
@@ -237,17 +240,18 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   h+='<tr><td>'+T("Dig (router)","You (router)")+'</td><td align="center">'+Math.round(z[0])+'</td><td align="center">'+rh+' m</td><td align="center"><b>'+Math.round(z[0]+rh)+'</b></td><td></td><td></td><td></td></tr>';
   sel.forEach((r,j)=>{
    const bd=B(here.lat,here.lon,r.t[0],r.t[1]),brg=Math.round(bd)+"° "+T(["N","NØ","Ø","SØ","S","SV","V","NV"],["N","NE","E","SE","S","SW","W","NW"])[Math.round(bd/45)%8];
-   const el=Math.atan2(z[j+1]+DEF-(z[0]+rh),r.d)/RAD,ang=(el>=0?"+":"")+el.toFixed(1)+"°";
+   const el=Math.atan2(z[j+1]+MH(r)-(z[0]+rh),r.d)/RAD,ang=(el>=0?"+":"")+el.toFixed(1)+"°";
    let bt;
    if(BL==="far")bt='<span style="color:#94a3b8">'+T("ikke tjekket (zoom ind)","not checked (zoom in)")+'</span>';
    else if(!BL)bt='<span style="color:#94a3b8">'+T("tjekker…","checking…")+'</span>';
    else{const bl=(BK[j]||[]).filter(e=>e.blocking).sort((a,b)=>b.b.h-a.b.h),sure=bl.filter(e=>e.b.h!==5);bt=sure.length?'<b style="color:#ef4444">'+T("Ja – ","Yes – ")+sure.length+T(" bygn., højeste ≈"," bldg., tallest ≈")+Math.round(sure[0].b.h)+' m</b>'+(bl.length>sure.length?'<br><span style="color:#f59e0b">+ '+(bl.length-sure.length)+T(" usikker (5 m)"," uncertain (5 m)")+'</span>':''):bl.length?'<b style="color:#f59e0b">'+T("Usikkert – ","Uncertain – ")+bl.length+T(" bygn. på 5 m (muligvis standardhøjde)"," bldg. at 5 m (possibly a default height)")+'</b>':'<span style="color:#22c55e">'+T("Ingen fundet","None found")+'</span>'}
    if(OX[j]&&OX[j].through)bt+='<br><span style="color:#38bdf8">'+T("Går gennem egen væg (≈","Passes through your own wall (≈")+OX[j].len+T(" m inde i din bygning)"," m inside your building)")+'</span>';
-   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+(r.x?' <span style="color:#fbbf24">('+T("estimat","estimate")+')</span>':'')+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+DEF+' m</td><td align="center"><b>≈'+Math.round(z[j+1]+DEF)+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
+   h+='<tr><td><b style="display:inline-block;min-width:18px;text-align:center;border-radius:50%;background:'+CAR[r.k].l+';color:#000">'+(j+1)+'</b> '+esc(CAR[r.k].n)+(r.x?' <span style="color:#fbbf24">('+T("estimat","estimate")+')</span>':'')+' · '+fd(r.d)+'</td><td align="center">'+Math.round(z[j+1])+'</td><td align="center">'+Math.round(MH(r))+' m'+(MH(r)!==DEF?' ('+T("på bygning","on building")+')':'')+'</td><td align="center"><b>≈'+Math.round(z[j+1]+MH(r))+'</b></td><td align="center">'+brg+'</td><td align="center">'+ang+'</td><td align="center">'+bt+'</td></tr>'});
   h+='</table><div class="s" style="margin-top:6px">'+T("Terræn: Danmarks Højdemodel (DHM), Klimadatastyrelsen, CC BY 4.0. Mastehøjde er <b>ikke offentlig</b>; ","Terrain: Danish Elevation Model (DHM), Danish Agency for Climate Data, CC BY 4.0. Mast height is <b>not public</b>; ")+DEF+T(" m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje."," m is an assumption. Buildings: OpenStreetMap (OpenFreeMap), only where the height is recorded – otherwise a default figure (often 5 m); trees are not included. Red = building judged to be above the line of sight; yellow = building at exactly 5 m, which is often a default figure and therefore uncertain. An estimate, not a reliable result for signal or clear line of sight.")+'</div>';
   box.innerHTML=h;
  }
  let LIM=null,KEEPFIT=false,ADJ=false;
+ window.setWin=function(h){window.WIN=h;if(here){KEEPFIT=true;LIM=null;draw()}};
  window.setAdj=function(v){ADJ=v;if(v&&m&&here)m.easeTo({center:[here.lon,here.lat],zoom:19.5,pitch:0,duration:700})};
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
@@ -288,7 +292,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const g=t[4]?"5G":(t[3]?"4G":"?");
    const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}${r.x?" · "+T("estimat (anden retning)","estimate (other direction)"):""}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
    const jj=sel.length-1;
-   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=bk&&bk.some(e=>e.blocking&&e.b.h!==5),blkA=bk&&bk.some(e=>e.blocking&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
+   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=WB[jj]||bk&&bk.some(e=>e.blocking&&e.b.h!==5),blkA=bk&&bk.some(e=>e.blocking&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
    const mkr=new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]);if(!EMB)mkr.setPopup(p);mk.push(mkr.addTo(m));
    feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
    pts.push([t[1],t[0]]);
@@ -336,5 +340,5 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  $("fl").addEventListener("change",()=>{const f=Math.max(0,parseInt($("fl").value)||0);$("rh").value=f*3+2;$("rh").dispatchEvent(new Event("change"))});
 })();
 window.addEventListener("load",()=>{window.loc4();const q=new URLSearchParams(location.search);if(q.get("lat"))window.gotoPlace(+q.get("lat"),+q.get("lon"),q.get("rh"))});
-addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto"){window.setAdj(false);window.gotoPlace(d.lat,d.lon,d.rh)}if(d.t==="adjust")window.setAdj(true);if(d.t==="view")window.setView(d.v);if(d.t==="head"){HEAD=d.h;applyHead()}if(d.t==="rh"){$("rh").value=d.v;$("rh").dispatchEvent(new Event("change"))}});
+addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto"){window.setAdj(false);window.gotoPlace(d.lat,d.lon,d.rh)}if(d.t==="adjust")window.setAdj(true);if(d.t==="win")window.setWin(d.h);if(d.t==="view")window.setView(d.v);if(d.t==="head"){HEAD=d.h;applyHead()}if(d.t==="rh"){$("rh").value=d.v;$("rh").dispatchEvent(new Event("change"))}});
 </script></body></html>
