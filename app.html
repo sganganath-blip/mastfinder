@@ -63,6 +63,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage .sheet.show{transform:none}
 #cmp{position:absolute;right:10px;top:calc(112px + env(safe-area-inset-top));z-index:6}
 #cmp.live{background:var(--acc);color:#fff}
+#adj{position:absolute;right:10px;top:calc(162px + env(safe-area-inset-top));z-index:6;display:none}
+html.adjm #adj{display:block;background:var(--acc)}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
 </style></head><body>
 <div id="app">
@@ -73,6 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <button class="ib" id="lang"></button>
  </div>
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
+ <button class="ib" id="adj" aria-label="Flyt router">📌</button>
  <div id="hint"></div><div id="msg"></div>
  <div id="stage">
   <div id="track">
@@ -108,14 +111,17 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=5";
+F[0].src="sted.html?embed=1&v=6";
 function hint(){
  let h;
- if(scr===0)h=place?(seenMast?T("Tryk på ‘Se i 3D’","Tap ‘See in 3D’"):T("Tryk på et nummer for detaljer","Tap a number for details")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
+ if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
+ else if(scr===0)h=place?(seenMast?T("Tryk på ‘Se i 3D’","Tap ‘See in 3D’"):T("Tryk på et nummer for detaljer","Tap a number for details")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
  else if(scr===1)h=best?T("Grøn linje = bedste valg: mast ","Green line = best choice: mast ")+best:T("Finder bedste mast…","Finding the best mast…");
  $("hint").textContent=h}
+let adjm=false;
 function show(i){
- scr=Math.max(0,Math.min(1,i));F[0].classList.add("fd");setTimeout(()=>F[0].classList.remove("fd"),260);F[0].contentWindow.postMessage({t:"view",v:scr?"3d":"map"},"*");
+ adjm=false;
+ scr=Math.max(0,Math.min(1,i));document.documentElement.classList.toggle("adjm",scr===1);F[0].classList.add("fd");setTimeout(()=>F[0].classList.remove("fd"),260);F[0].contentWindow.postMessage({t:"view",v:scr?"3d":"map"},"*");
  [...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===scr));
  $("back").style.visibility=scr?"visible":"hidden";
  const g=$("go");
@@ -169,5 +175,6 @@ $("cmp").onclick=async()=>{
  try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return}}catch(e){return}
  cmpOn=true;$("cmp").classList.add("live");addEventListener("deviceorientationabsolute",hs,true);addEventListener("deviceorientation",hs,true);
  setTimeout(()=>{if(cmpOn&&hd==null)$("hint").textContent=T("Ingen kompas-signal fra denne enhed","No compass signal from this device")},2500)};
+$("adj").onclick=()=>{show(0);adjm=true;hint();setTimeout(()=>F[0].contentWindow.postMessage({t:"adjust"},"*"),120)};
 drawAch();show(0);
 </script></body></html>

@@ -22,8 +22,8 @@ svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-ra
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </style>
-<link rel="stylesheet" href="ui.css?v=5">
-</head><body><script src="nav.js?v=5"></script><div class="w">
+<link rel="stylesheet" href="ui.css?v=6">
+</head><body><script src="nav.js?v=6"></script><div class="w">
 <h1 data-en="Your place: masts and buildings in 3D">Dit sted: master og bygninger i 3D</h1>
 <div class="s" data-en="Pick a place: see the nearest masts and the buildings in between. An overview, not a forecast.">Vælg et sted: se de nærmeste master og bygningerne imellem. Et overblik, ikke en prognose.</div>
 <div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb" data-en="Use my location">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" data-en-ph="Search address or town…" style="width:220px"> <button id="adrb" class="mb" data-en="Search">Søg</button> <label style="display:inline"><span data-en="Floor:">Etage:</span> <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> <span data-en="(0 = ground floor)">(0 = stue)</span></label> <label style="display:inline"><span data-en="My router:">Min router:</span> <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> <span data-en="m above ground">m over terræn</span></label> <span id="st"></span><div id="inf4"></div><br><details style="margin-top:8px"><summary data-en="How it works">Sådan virker det</summary><span data-en="Use your location, search an address or tap the small map to choose a place. Choose your floor (about 3 m per floor + 2 m) or type the router height yourself. The 3D view shows the nearest masts in their true direction and distance (colour = operator). Heights are exaggerated so they can be seen. This is an overview, <b>not</b> a signal forecast: mast height is not public, so clear line of sight cannot be determined.">Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</span></details></div>
@@ -93,6 +93,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    }
    OX[j]=own&&own.d===0&&inside?{len:Math.round(inside*r.d/n),through:exitLine!==null&&exitLine<Z[0]+own.b.h}:null;
    res.push([...hit.values()].filter(e=>!inPoly(P.lon,P.lat,e.b.ring)&&!inPoly(Q[1],Q[0],e.b.ring)));
+   if(OX[j]&&OX[j].through)res[j].push({b:own.b,zt:Z[0],blocking:true,wall:true});
   });
   return res;
  }
@@ -246,7 +247,8 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   h+='</table><div class="s" style="margin-top:6px">'+T("Terræn: Danmarks Højdemodel (DHM), Klimadatastyrelsen, CC BY 4.0. Mastehøjde er <b>ikke offentlig</b>; ","Terrain: Danish Elevation Model (DHM), Danish Agency for Climate Data, CC BY 4.0. Mast height is <b>not public</b>; ")+DEF+T(" m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje."," m is an assumption. Buildings: OpenStreetMap (OpenFreeMap), only where the height is recorded – otherwise a default figure (often 5 m); trees are not included. Red = building judged to be above the line of sight; yellow = building at exactly 5 m, which is often a default figure and therefore uncertain. An estimate, not a reliable result for signal or clear line of sight.")+'</div>';
   box.innerHTML=h;
  }
- let LIM=null,KEEPFIT=false;
+ let LIM=null,KEEPFIT=false,ADJ=false;
+ window.setAdj=function(v){ADJ=v;if(v&&m&&here)m.easeTo({center:[here.lon,here.lat],zoom:19.5,pitch:0,duration:700})};
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
   const best=[[],[],[]],sel=[];
@@ -310,7 +312,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   gc.on("geolocate",p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true));
   gc.on("error",e=>msg(T("Kunne ikke hente placering: ","Could not get location: ")+e.message));
   m.on("load",()=>{m.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addSource("blk",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addLayer({id:"blk",type:"fill-extrusion",source:"blk",paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-height":["get","h"],"fill-extrusion-opacity":.9}});m.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":3,"line-opacity":.9}});if(EMB){m.resize();if(!here)m.fitBounds([[8.0,54.55],[15.2,57.75]],{duration:0,padding:4});const at=document.querySelector(".maplibregl-ctrl-attrib");if(at)at.classList.remove("maplibregl-compact-show")}draw()});
-  m.on("click",e=>{setHere(e.lngLat.lat,e.lngLat.lng,null);if(EMB)try{parent.postMessage({t:"pick",lat:e.lngLat.lat,lon:e.lngLat.lng},"*")}catch(x){}});
+  m.on("click",e=>{if(ADJ)KEEPFIT=true;setHere(e.lngLat.lat,e.lngLat.lng,null);if(EMB)try{parent.postMessage({t:"pick",lat:e.lngLat.lat,lon:e.lngLat.lng,adj:ADJ},"*")}catch(x){}});
  }
  window.setView=function(v){document.documentElement.classList.toggle("v3",v==="3d");if(m)setTimeout(()=>m.resize(),30);applyHead();setTimeout(applyHead,800)};
  window.HEAD=null;
@@ -334,5 +336,5 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  $("fl").addEventListener("change",()=>{const f=Math.max(0,parseInt($("fl").value)||0);$("rh").value=f*3+2;$("rh").dispatchEvent(new Event("change"))});
 })();
 window.addEventListener("load",()=>{window.loc4();const q=new URLSearchParams(location.search);if(q.get("lat"))window.gotoPlace(+q.get("lat"),+q.get("lon"),q.get("rh"))});
-addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto")window.gotoPlace(d.lat,d.lon,d.rh);if(d.t==="view")window.setView(d.v);if(d.t==="head"){HEAD=d.h;applyHead()}if(d.t==="rh"){$("rh").value=d.v;$("rh").dispatchEvent(new Event("change"))}});
+addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto"){window.setAdj(false);window.gotoPlace(d.lat,d.lon,d.rh)}if(d.t==="adjust")window.setAdj(true);if(d.t==="view")window.setView(d.v);if(d.t==="head"){HEAD=d.h;applyHead()}if(d.t==="rh"){$("rh").value=d.v;$("rh").dispatchEvent(new Event("change"))}});
 </script></body></html>
