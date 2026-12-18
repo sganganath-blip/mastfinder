@@ -22,8 +22,8 @@ svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-ra
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </style>
-<link rel="stylesheet" href="ui.css?v=16">
-</head><body><script src="nav.js?v=16"></script><div class="w">
+<link rel="stylesheet" href="ui.css?v=17">
+</head><body><script src="nav.js?v=17"></script><div class="w">
 <h1 data-en="Your place: masts and buildings in 3D">Dit sted: master og bygninger i 3D</h1>
 <div class="s" data-en="Pick a place: see the nearest masts and the buildings in between. An overview, not a forecast.">Vælg et sted: se de nærmeste master og bygningerne imellem. Et overblik, ikke en prognose.</div>
 <div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb" data-en="Use my location">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" data-en-ph="Search address or town…" style="width:220px"> <button id="adrb" class="mb" data-en="Search">Søg</button> <label style="display:inline"><span data-en="Floor:">Etage:</span> <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> <span data-en="(0 = ground floor)">(0 = stue)</span></label> <label style="display:inline"><span data-en="My router:">Min router:</span> <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> <span data-en="m above ground">m over terræn</span></label> <span id="st"></span><div id="inf4"></div><br><details style="margin-top:8px"><summary data-en="How it works">Sådan virker det</summary><span data-en="Use your location, search an address or tap the small map to choose a place. Choose your floor (about 3 m per floor + 2 m) or type the router height yourself. The 3D view shows the nearest masts in their true direction and distance (colour = operator). Heights are exaggerated so they can be seen. This is an overview, <b>not</b> a signal forecast: mast height is not public, so clear line of sight cannot be determined.">Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</span></details></div>
@@ -99,7 +99,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
      if(zt+b.h>line)e.blocking=true;
     }
    }
-   OX[j]=own&&own.d===0&&inside?{len:inside,through:exitLine===true}:null;
+   OX[j]=own&&own.d===0&&inside?{len:inside,through:exitLine===true&&inside>=2}:null;
    res.push([...hit.values()].filter(e=>!inPoly(P.lon,P.lat,e.b.ring)&&!inPoly(Q[1],Q[0],e.b.ring)));
    if(OX[j]&&OX[j].through)res[j].push({b:own.b,zt:Z[0],blocking:true,wall:true});
   });
@@ -183,12 +183,12 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4.5,MH(r)*vs,8),new THREE.MeshLambertMaterial({color:0xcbd5e1}));tw.position.set(x,base+MH(r)*vs/2,zz);g.add(tw);
    const hd=new THREE.Mesh(new THREE.BoxGeometry(14,10,14),new THREE.MeshLambertMaterial({color:new THREE.Color(col)}));hd.position.set(x,top+5,zz);g.add(hd);
    for(let i=0;i<3;i++){const rg=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,top+5,zz);rg.userData.max=70;g.add(rg);s.rings.push(rg)}
-   const blkR=WB[j]||BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h!==5),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h===5);
+   const blkR=WB[j]||BK&&BK[j]&&BK[j].some(e=>e.blocking&&(e.wall||e.b.h!==5)),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall&&e.b.h===5);
    const blk=blkR||blkA;
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blkR?"#ef4444":blkA?"#f59e0b":col)}));g.add(ln);
    if(j===bestJ){const A=new THREE.Vector3(x,top+5,zz),Bv=new THREE.Vector3(0,ry,0),len=A.distanceTo(Bv),cy=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,len,10),new THREE.MeshBasicMaterial({color:0x22c55e}));cy.position.copy(A).add(Bv).multiplyScalar(.5);cy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(cy)}
    const lb=badge(j+1,"",j===bestJ?"#22c55e":col);lb.position.set(x,top+32,zz);g.add(lb);
-   s.badges[j]=lb;{const t=r.t;s.info[j]={n:j+1,name:CAR[r.k].n,col,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),best:j===bestJ,est:!!r.x,st:BK?(blkR?"r":blkA?"a":"ok"):"?"}}
+   s.badges[j]=lb;{const t=r.t;s.info[j]={n:j+1,name:CAR[r.k].n,col,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),best:j===bestJ,est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}}
   });
   if(BK&&z){
    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
@@ -295,7 +295,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const g=t[4]?"5G":(t[3]?"4G":"?");
    const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}${r.x?" · "+T("estimat (anden retning)","estimate (other direction)"):""}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
    const jj=sel.length-1;
-   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=WB[jj]||bk&&bk.some(e=>e.blocking&&e.b.h!==5),blkA=bk&&bk.some(e=>e.blocking&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
+   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=WB[jj]||bk&&bk.some(e=>e.blocking&&(e.wall||e.b.h!==5)),blkA=bk&&bk.some(e=>e.blocking&&!e.wall&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
    const mkr=new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]);if(!EMB)mkr.setPopup(p);mk.push(mkr.addTo(m));
    feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
    pts.push([t[1],t[0]]);

@@ -119,7 +119,7 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=16";
+F[0].src="sted.html?embed=1&v=17";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
@@ -158,7 +158,7 @@ function setPlace(lat,lon,fromMap){
  $("go").disabled=false;setTimeout(()=>win("masts"),900);hint()}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
 function detail(d){
- const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",T("Bygning i vejen","Building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
+ const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",d.own&&!d.oth?T("Din egen bygning i vejen","Your own building in the way"):d.own?T("Egen + anden bygning i vejen","Own + another building in the way"):T("Anden bygning i vejen","Another building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
  $("dc").innerHTML='<div class="dh"><div class="dn" style="background:'+d.col+'">'+d.n+'</div><div class="dt"><b>'+esc(d.name)+'</b><span>'+d.dist+(d.best?" · 🟢 "+T("bedste valg","best choice"):"")+'</span></div><button class="dx" id="dxx">✕</button></div>'
   +'<div>'+(d.g5?'<span class="tg g">5G</span>':"")+(d.g4?'<span class="tg">4G</span>':"")+(st?'<span class="tg '+st[0]+'">'+st[1]+'</span>':"")+(d.est?'<span class="tg a">'+T("estimat","estimate")+'</span>':"")+'</div>'
   +(d.b.length?'<div class="dd"><b>'+T("Frekvenser","Frequencies")+':</b> '+d.b.join(", ")+' MHz</div>':"")
