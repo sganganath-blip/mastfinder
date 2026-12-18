@@ -86,6 +86,11 @@ html.adjm #win{display:block}#win.live{background:var(--acc)}
   </div>
   <div class="edge" id="eL"></div><div class="edge" id="eR"></div>
   <div class="sheet" id="dsh"><div id="dc"></div></div>
+  <div class="sheet" id="wsh">
+   <h3 data-en="Can you see outside from the router? Which way?">Kan du se udenfor fra routeren? Hvilken retning?</h3>
+   <div class="chips" id="wch"></div>
+   <button class="sk" id="wcm" data-en="Use the compass instead">Brug kompas i stedet</button><button class="sk" id="wno" data-en="I can't see outside">Jeg kan ikke se udenfor</button>
+  </div>
   <div class="sheet" id="fsh">
    <h3 data-en="Which floor is your router on?">Hvilken etage står routeren på?</h3>
    <div class="chips" id="fch"></div>
@@ -114,12 +119,12 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=9";
+F[0].src="sted.html?embed=1&v=15";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
  else if(scr===0)h=place?(seenMast?T("Tryk på ‘Se i 3D’","Tap ‘See in 3D’"):T("Tryk på et nummer for detaljer","Tap a number for details")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
- else if(scr===1)h=best?T("Grøn linje = bedste valg: mast ","Green line = best choice: mast ")+best:T("Finder bedste mast…","Finding the best mast…");
+ else if(scr===1)h=T("Ingen anbefaling endnu – tryk på et nummer for at se status","No recommendation yet – tap a number to see its status");
  $("hint").textContent=h}
 let adjm=false;
 function show(i){
@@ -141,9 +146,10 @@ function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{p
  el.addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)show(scr+(d<0?1:-1))},{passive:true})}
 ["eL","eR","bar","hint"].forEach(i=>sw($(i)));
 $("fch").innerHTML=[0,1,2,3,4,5].map(n=>'<button data-f="'+n+'">'+(n===0?T("Stue","Ground"):n)+'</button>').join("")+'<button data-f="8">8+</button>';
-function setFloor(n){rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("router")}
+function setFloor(n){rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("router");askWin()}
 $("fch").onclick=e=>{const b=e.target.closest("button");if(b)setFloor(+b.dataset.f)};
-$("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*")};
+$("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*");askWin()};
+function askWin(){}
 function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
 function setPlace(lat,lon,fromMap){
  place={lat,lon};rh=null;best=0;seenMast=false;win("place");
@@ -163,7 +169,7 @@ addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="detail")detail(d.d);else
  if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else setPlace(d.lat,d.lon,true)}
  else if(d.t==="mast"){seenMast=true;hint()}
- else if(d.t==="best"&&d.ready){best=d.n;if(scr===1)win("best");hint()}});
+ else if(d.t==="best"){best=d.ready?d.n:0;if(d.ready&&scr===1)win("best");hint()}});
 async function search(){const q=$("q").value.trim();if(!q)return;$("q").blur();
  try{const a=await adrFind(q);if(!a){$("hint").textContent=T("Ingen adresse. Skriv vej + husnummer.","No address. Type street + number.");return}
   show(0);setPlace(a.lat,a.lon,false)}catch(x){$("hint").textContent=T("Søgning mislykkedes","Search failed")}}
@@ -180,11 +186,12 @@ $("cmp").onclick=async()=>{
  cmpOn=true;$("cmp").classList.add("live");addEventListener("deviceorientationabsolute",hs,true);addEventListener("deviceorientation",hs,true);
  setTimeout(()=>{if(cmpOn&&hd==null)$("hint").textContent=T("Ingen kompas-signal fra denne enhed","No compass signal from this device")},2500)};
 let winH=null;
-$("win").onclick=()=>{
- if(winH!=null){winH=null;$("win").classList.remove("live");F[0].contentWindow.postMessage({t:"win",h:null},"*");$("hint").textContent=T("Vindue fjernet","Window cleared");return}
- if(!cmpOn||hd==null){$("hint").textContent=T("Tænd 🧭, vend dig mod vinduet, og tryk 🪟 igen","Turn on 🧭, face the window, then tap 🪟 again");if(!cmpOn)$("cmp").click();return}
- winH=hd;$("win").classList.add("live");F[0].contentWindow.postMessage({t:"win",h:winH},"*");
- $("hint").textContent=T("Vindue sat mod ","Window set facing ")+Math.round(winH)+"° – "+T("master bag dig er sat lavere","masts behind you are ranked lower")};
-$("adj").onclick=()=>{show(0);adjm=true;hint();setTimeout(()=>F[0].contentWindow.postMessage({t:"adjust"},"*"),120)};
+function setWin(h){winH=h;$("win").classList.toggle("live",h!=null);$("wsh").classList.remove("show");F[0].contentWindow.postMessage({t:"win",h:h},"*");hint()}
+const DIR=[["N",0],["NØ",45],["Ø",90],["SØ",135],["S",180],["SV",225],["V",270],["NV",315]];
+$("wch").innerHTML=DIR.map(d=>'<button data-h="'+d[1]+'">'+(LANG==="en"?d[0].replace("Ø","E").replace("V","W"):d[0])+'</button>').join("");
+$("wch").onclick=e=>{const b=e.target.closest("button");if(b)setWin(+b.dataset.h)};
+$("wcm").onclick=()=>{if(!cmpOn)$("cmp").click();if(hd!=null)setWin(hd);else $("wsh").classList.remove("show"),$("hint").textContent=T("Vend dig mod vinduet og tryk 🪟 igen","Face the window and tap 🪟 again")};
+$("wno").onclick=()=>$("wsh").classList.remove("show");
+$("win").onclick=()=>{if(winH!=null){setWin(null);return}$("dsh").classList.remove("show");$("fsh").classList.remove("show");$("wsh").classList.add("show")};$("adj").onclick=()=>{show(0);adjm=true;hint();setTimeout(()=>F[0].contentWindow.postMessage({t:"adjust"},"*"),120)};
 drawAch();show(0);
 </script></body></html>

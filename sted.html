@@ -22,8 +22,8 @@ svg{width:100%;height:auto;background:#0e1830;border:1px solid #243049;border-ra
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
 </style>
-<link rel="stylesheet" href="ui.css?v=9">
-</head><body><script src="nav.js?v=9"></script><div class="w">
+<link rel="stylesheet" href="ui.css?v=15">
+</head><body><script src="nav.js?v=15"></script><div class="w">
 <h1 data-en="Your place: masts and buildings in 3D">Dit sted: master og bygninger i 3D</h1>
 <div class="s" data-en="Pick a place: see the nearest masts and the buildings in between. An overview, not a forecast.">Vælg et sted: se de nærmeste master og bygningerne imellem. Et overblik, ikke en prognose.</div>
 <div id="h4" style="margin-top:8px" class="s"><button id="gps" class="mb" data-en="Use my location">Brug min placering</button> <input id="adr" type="search" placeholder="Søg adresse eller by…" data-en-ph="Search address or town…" style="width:220px"> <button id="adrb" class="mb" data-en="Search">Søg</button> <label style="display:inline"><span data-en="Floor:">Etage:</span> <input id="fl" type="number" min="0" max="40" value="0" style="width:52px"> <span data-en="(0 = ground floor)">(0 = stue)</span></label> <label style="display:inline"><span data-en="My router:">Min router:</span> <input id="rh" type="number" min="0" max="100" value="2" style="width:60px"> <span data-en="m above ground">m over terræn</span></label> <span id="st"></span><div id="inf4"></div><br><details style="margin-top:8px"><summary data-en="How it works">Sådan virker det</summary><span data-en="Use your location, search an address or tap the small map to choose a place. Choose your floor (about 3 m per floor + 2 m) or type the router height yourself. The 3D view shows the nearest masts in their true direction and distance (colour = operator). Heights are exaggerated so they can be seen. This is an overview, <b>not</b> a signal forecast: mast height is not public, so clear line of sight cannot be determined.">Brug din placering, søg en adresse eller tryk på det lille kort for at vælge et sted. Vælg din etage (ca. 3 m pr. etage + 2 m) eller skriv routerens højde selv. 3D-billedet viser de nærmeste master i deres rigtige retning og afstand (farve = selskab). Højden er forstørret, så den kan ses. Dette er et overblik, <b>ikke</b> en signalprognose: mastehøjde er ikke offentlig, så fri sigtelinje kan ikke afgøres.</span></details></div>
@@ -78,14 +78,19 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  let OX=[],WB=[];
  window.WIN=null;
  function wbehind(){const P=CUR.here;WB=CUR.sel.map(r=>{if(window.WIN==null)return false;const b=B(P.lat,P.lon,r.t[0],r.t[1]);return Math.abs((b-window.WIN+540)%360-180)>80})}
+ function cost(r,j){let c=r.d;const bl=BK?(BK[j]||[]):[],sure=bl.filter(e=>e.blocking&&e.b.h!==5&&!e.wall).length,unc=bl.filter(e=>e.blocking&&e.b.h===5&&!e.wall).length;c+=120*Math.min(sure,4)+40*Math.min(unc,4);if(OX[j]&&OX[j].through)c+=200;if(WB[j])c+=300;if(r.x)c+=500;if(r.t[4])c*=.85;return c}
  function analyze(){
   const {here:P,sel}=CUR,rh=parseFloat($("rh").value)||0,res=[],own=ownOf();OX=[];
   sel.forEach((r,j)=>{
    const Q=r.t,n=Math.max(8,Math.ceil(r.d/4)),zH=Z[0]+rh,zM=Z[j+1]+MH(r),hit=new Map();
    let inside=0,exitLine=null;
+   if(own&&own.d===0){
+    const oh=Math.max(own.b.h,rh+1.5),lim=Math.min(r.d,150);
+    for(let s=.5;s<lim;s+=1){const u=s/r.d,la=P.lat+(Q[0]-P.lat)*u,lo=P.lon+(Q[1]-P.lon)*u;
+     if(inPoly(lo,la,own.b.ring))inside++;else{exitLine=zH+(zM-zH)*u<Z[0]+oh;break}}
+   }
    for(let i=0;i<n;i++){
     const u=(i+.5)/n,lat=P.lat+(Q[0]-P.lat)*u,lon=P.lon+(Q[1]-P.lon)*u;
-    if(own&&own.d===0){if(inPoly(lon,lat,own.b.ring))inside++;else if(inside&&exitLine===null)exitLine=zH+(zM-zH)*u}
     for(const b of BL){
      if(own&&b===own.b)continue;
      if(lon<b.x0||lon>b.x1||lat<b.y0||lat>b.y1||!inPoly(lon,lat,b.ring))continue;
@@ -94,7 +99,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
      if(zt+b.h>line)e.blocking=true;
     }
    }
-   OX[j]=own&&own.d===0&&inside?{len:Math.round(inside*r.d/n),through:exitLine!==null&&exitLine<Z[0]+own.b.h}:null;
+   OX[j]=own&&own.d===0&&inside?{len:inside,through:exitLine===true}:null;
    res.push([...hit.values()].filter(e=>!inPoly(P.lon,P.lat,e.b.ring)&&!inPoly(Q[1],Q[0],e.b.ring)));
    if(OX[j]&&OX[j].through)res[j].push({b:own.b,zt:Z[0],blocking:true,wall:true});
   });
@@ -104,7 +109,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   if(!Z||!CUR)return;
   BK=(BL&&BL!=="far")?analyze():null;wbehind();
   if(BK&&LIM===null){
-   const j=CUR.sel.findIndex((r,j)=>!WB[j]&&!(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5));
+   let j=-1;CUR.sel.forEach((r,i)=>{if(j<0||cost(r,i)<cost(CUR.sel[j],j))j=i});
    const k=Math.max(3,j+1);
    if(j>=0&&k<CUR.sel.length){LIM=k;draw();return}
    LIM=0;
@@ -169,9 +174,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const rb=new THREE.Mesh(new THREE.BoxGeometry(26,8,18),gm);rb.position.y=Y(zh)+Math.max(rh*vs,6)+4;g.add(rb);
   [-8,8].forEach(ax=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,16,6),gm);an.position.set(ax,Y(zh)+Math.max(rh*vs,6)+16,-5);g.add(an)});
   const dl=label(T("Din router","Your router"),z?Math.round(z[0]+rh)+" m":"","#22c55e");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+50,0);dl.scale.set(84,23,1);g.add(dl);
-  let bestJ=-1;
-  if(!BK)sel.forEach((r,j)=>{if(!r.x&&!WB[j]&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(!BK&&bestJ<0)sel.forEach((r,j)=>{if(!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});
-  if(BK){sel.forEach((r,j)=>{const blocked=WB[j]||(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5);if(!blocked&&!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(bestJ<0)sel.forEach((r,j)=>{if(bestJ<0||r.d<sel[bestJ].d)bestJ=j})}
+  let bestJ=-1;sel.forEach((r,j)=>{if(bestJ<0||cost(r,j)<cost(sel[bestJ],bestJ))bestJ=j});bestJ=-1;
   try{parent!==window&&parent.postMessage({t:"best",n:bestJ+1,ready:bestJ>=0},"*")}catch(e){}
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
