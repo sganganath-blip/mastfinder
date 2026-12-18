@@ -119,11 +119,11 @@ $("al").onclick=e=>{const c=e.target.closest(".ach");if(!c)return;const k=c.data
  if(k==="place"||!place){show(0);return}
  if(k==="compass"){show(0);if(!cmpOn)$("cmp").click();return}
  show(1);if(k==="floor")setTimeout(()=>$("fsh").classList.add("show"),350);if(k==="masts")setTimeout(()=>{if(chosen)detail(chosen);else $("hint").textContent=T("Tryk på et nummer, og vælg en mast","Tap a number, then choose a mast")},350)};
-$("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro").classList.remove("show");
+$("trb").onclick=()=>$("tro").classList.toggle("show");$("tro").onclick=e=>{if(e.target===$("tro"))$("tro").classList.remove("show")};$("trc").onclick=()=>$("tro").classList.remove("show");
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=32";
+F[0].src="sted.html?embed=1&v=33";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
