@@ -119,11 +119,11 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=22";
+F[0].src="sted.html?embed=1&v=23";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
- else if(scr===0)h=place?(!cmpOn&&cmpNag?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for detaljer og valg","Tap ‘See in 3D’ for details and choice")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
+ else if(scr===0)h=place?(!cmpOn&&cmpNag?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for bedste modtagelse","Tap ‘See in 3D’ for the best reception")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
  else if(scr===1)h=T("Tryk på et nummer for at se status","Tap a number to see its status");
  $("hint").textContent=h}
 let adjm=false;
