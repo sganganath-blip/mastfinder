@@ -14,8 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #lang{font:700 13px system-ui}
 #hint{padding:8px 14px;background:var(--accs);color:var(--acc);font-weight:600;font-size:15px;text-align:center;min-height:38px;z-index:20}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#track{display:flex;width:300%;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#track iframe{width:33.3333%;height:100%;border:0;background:#fff}
+#track{height:100%}#track iframe{transition:opacity .25s}#track iframe.fd{opacity:.15}
+#track iframe{width:100%;height:100%;border:0;background:#d9e3ec}
 .edge{position:absolute;top:0;bottom:0;width:22px;z-index:15;touch-action:pan-y}
 #eL{left:0}#eR{right:0}
 #bar{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:20}
@@ -40,6 +40,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .ach.on{background:#e8f6ee;color:var(--ok)}.ach.on .e{filter:none;opacity:1}
 #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;z-index:70;background:#172033;color:#fff;padding:10px 18px;border-radius:24px;font-weight:700;transition:.35s;pointer-events:none;white-space:nowrap}
 #toast.show{transform:translate(-50%,0);opacity:1}
+.dh{display:flex;align-items:center;gap:12px}
+.dn{flex:0 0 44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 20px system-ui;color:#000;border:3px solid #fff;box-shadow:0 0 0 2px #c3cbd9}
+.dt{flex:1;min-width:0}.dt b{font-size:22px;display:block;line-height:1.15}.dt span{color:var(--mut);font-size:14px}
+.dx{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px}
+.tg{display:inline-block;margin:10px 6px 0 0;padding:6px 12px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px}
+.tg.g{background:#e8f6ee;color:var(--ok)}.tg.r{background:#fde8e8;color:#b91c1c}.tg.a{background:#fff3dc;color:#92400e}
+.dd{margin-top:8px;color:var(--mut);font-size:13px}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
 </style></head><body>
 <div id="app">
@@ -53,10 +60,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
  <div id="stage">
   <div id="track">
    <iframe id="f1" title="map"></iframe>
-   <iframe id="f2" title="3D"></iframe>
-   <iframe id="f3" title="understanding"></iframe>
   </div>
   <div class="edge" id="eL"></div><div class="edge" id="eR"></div>
+  <div class="sheet" id="dsh"><div id="dc"></div></div>
   <div class="sheet" id="fsh">
    <h3 data-en="Which floor is your router on?">Hvilken etage står routeren på?</h3>
    <div class="chips" id="fch"></div>
@@ -65,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
  </div>
  <div id="bar">
   <button id="back" aria-label="back">‹</button>
-  <div id="dots"><i></i><i></i><i></i></div>
+  <div id="dots"><i></i><i></i></div>
   <button id="go"></button>
  </div>
 </div>
@@ -76,7 +82,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 const $=i=>document.getElementById(i);
 const base=location.pathname.replace(/[^/]*$/,"");
 let place=null,rh=null,scr=0,best=0,seenMast=false;
-const ACH=[["place","📍",T("Sted valgt","Place chosen")],["masts","📡",T("Master fundet","Masts found")],["best","🥇",T("Bedste mast set","Best mast seen")],["router","🟢",T("Router placeret","Router placed")],["learn","🎓",T("Forstået signalet","Signal understood")]];
+const ACH=[["place","📍",T("Sted valgt","Place chosen")],["masts","📡",T("Master fundet","Masts found")],["best","🥇",T("Bedste mast set","Best mast seen")],["router","🟢",T("Router placeret","Router placed")]];
 let got={};try{got=JSON.parse(localStorage.getItem("ach")||"{}")}catch(e){}
 function win(k){if(got[k])return;got[k]=1;try{localStorage.setItem("ach",JSON.stringify(got))}catch(e){}
  const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
@@ -84,26 +90,25 @@ function drawAch(){$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" o
 $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro").classList.remove("show");
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
-const F=[$("f1"),$("f2"),$("f3")];
-F[0].src="index.html?embed=1";F[1].src="sted.html?embed=1";F[2].src="signal.html?embed=1";
+const F=[$("f1"),$("f1")];
+F[0].src="sted.html?embed=1";
 function hint(){
  let h;
  if(scr===0)h=place?(seenMast?T("Tryk på ‘Se i 3D’","Tap ‘See in 3D’"):T("Tryk på et nummer for detaljer","Tap a number for details")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
  else if(scr===1)h=best?T("Grøn linje = bedste valg: mast ","Green line = best choice: mast ")+best:T("Finder bedste mast…","Finding the best mast…");
- else h=T("Større afstand = svagere signal","Longer distance = weaker signal");
  $("hint").textContent=h}
 function show(i){
- scr=Math.max(0,Math.min(2,i));$("track").style.transform="translateX(-"+scr*33.3333+"%)";
+ scr=Math.max(0,Math.min(1,i));F[0].classList.add("fd");setTimeout(()=>F[0].classList.remove("fd"),260);F[0].contentWindow.postMessage({t:"view",v:scr?"3d":"map"},"*");
  [...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===scr));
  $("back").style.visibility=scr?"visible":"hidden";
  const g=$("go");
  if(scr===0){g.textContent=T("Se i 3D ›","See in 3D ›");g.disabled=!place}
- else if(scr===1){g.textContent=T("Forstå signalet ›","Understand the signal ›");g.disabled=false}
- else{g.textContent=T("‹ Til kortet","‹ To the map");g.disabled=false;win("learn")}
+ else{g.textContent=T("‹ Nyt sted","‹ New place");g.disabled=false}
  if(scr!==1)$("fsh").classList.remove("show");else needFloor();
+ $("dsh").classList.remove("show");
  F[0].contentWindow.postMessage({t:"closeSheet"},"*");
  hint()}
-$("go").onclick=()=>show(scr===2?0:scr+1);$("back").onclick=()=>show(scr-1);
+$("go").onclick=()=>show(scr===1?0:1);$("back").onclick=()=>show(scr-1);
 // swipe on the edges and the bars
 let sx=null;
 function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
@@ -116,11 +121,20 @@ $("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.
 function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
 function setPlace(lat,lon,fromMap){
  place={lat,lon};rh=null;best=0;seenMast=false;win("place");
- if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon},"*");
- F[1].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");
+ if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");else F[0].contentWindow.postMessage({t:"rh",v:2},"*");
  $("go").disabled=false;setTimeout(()=>win("masts"),900);hint()}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+function detail(d){
+ const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",T("Bygning i vejen","Building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
+ $("dc").innerHTML='<div class="dh"><div class="dn" style="background:'+d.col+'">'+d.n+'</div><div class="dt"><b>'+esc(d.name)+'</b><span>'+d.dist+(d.best?" · 🟢 "+T("bedste valg","best choice"):"")+'</span></div><button class="dx" id="dxx">✕</button></div>'
+  +'<div>'+(d.g5?'<span class="tg g">5G</span>':"")+(d.g4?'<span class="tg">4G</span>':"")+(st?'<span class="tg '+st[0]+'">'+st[1]+'</span>':"")+(d.est?'<span class="tg a">'+T("estimat","estimate")+'</span>':"")+'</div>'
+  +(d.b.length?'<div class="dd"><b>'+T("Frekvenser","Frequencies")+':</b> '+d.b.join(", ")+' MHz</div>':"")
+  +(d.addr?'<div class="dd">'+esc(d.addr)+(d.id?" · "+esc(d.id):"")+'</div>':"");
+ $("dxx").onclick=()=>$("dsh").classList.remove("show");
+ $("fsh").classList.remove("show");$("dsh").classList.add("show")}
 addEventListener("message",e=>{const d=e.data||{};
- if(d.t==="pick")setPlace(d.lat,d.lon,true);
+ if(d.t==="detail")detail(d.d);else
+ if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else setPlace(d.lat,d.lon,true)}
  else if(d.t==="mast"){seenMast=true;hint()}
  else if(d.t==="best"&&d.ready){best=d.n;if(scr===1)win("best");hint()}});
 async function search(){const q=$("q").value.trim();if(!q)return;$("q").blur();

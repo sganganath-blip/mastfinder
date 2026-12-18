@@ -188,3 +188,11 @@ html.emb .w{max-width:none!important;padding:0!important;margin:0!important;heig
 html.emb #v4{flex:0 0 30%;height:auto!important;margin:0!important;border:0!important;border-radius:0!important}
 html.emb #v5{flex:1 1 auto;height:auto!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important}html.emb.scr,html.emb.scr body{overflow:auto!important}
 html.emb .cbar{transform:scale(.85);transform-origin:left top}html.emb #v4{flex:0 0 24%}
+html.emb #v4{position:absolute!important;left:-9999px;top:0;width:480px!important;height:360px!important;flex:none!important;visibility:visible}
+html.emb .w{position:relative}
+html.emb #map{background:#d9e3ec!important}
+html.emb .leaflet-container{background:#d9e3ec!important}
+html.emb:not(.v3) #v4{position:relative!important;left:0!important;width:100%!important;height:auto!important;flex:1 1 auto!important}
+html.emb:not(.v3) #v5{display:none!important}
+html.emb .maplibregl-ctrl-top-right{display:none!important}
+html.emb .maplibregl-ctrl-attrib{font-size:10px!important}

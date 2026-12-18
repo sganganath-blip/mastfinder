@@ -1,5 +1,5 @@
 (function(){
- var L="en";
+ var L="da";
  try{var s=localStorage.getItem("lang");if(s==="da"||s==="en")L=s}catch(e){}
  window.LANG=L;
  window.T=function(da,en){return L==="en"?en:da};
