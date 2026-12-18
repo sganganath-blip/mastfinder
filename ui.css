@@ -171,3 +171,20 @@ input[type=range]{accent-color:var(--acc)}
 #welcome .more .ic{width:17px;height:17px}
 #welcome .fine{width:100%;max-width:560px;margin-top:18px;color:#8b96a8;font-size:11.5px;line-height:1.4}
 @media(min-width:900px){#welcome{justify-content:center}#welcome main{flex:none}}
+
+/* embed mode (inside app.html) */
+html.emb,html.emb body{height:100%;overflow:hidden}
+html.emb #gnav,html.emb #cprt,html.emb .guide,html.emb #cmp,html.emb #b3d,html.emb .w>h1,html.emb .w>.s,html.emb #h4,html.emb #n5{display:none!important}
+html.emb #app{display:block!important;height:100%!important}
+html.emb #mapw{height:100%!important}
+html.emb #side{position:fixed!important;left:0;right:0;bottom:0;z-index:6000;max-height:52%;border-radius:20px 20px 0 0!important;box-shadow:0 -8px 28px rgba(23,32,51,.22);transform:translateY(105%);transition:transform .28s ease}
+html.emb.sheet #side{transform:none}
+html.emb #side>header,html.emb #side>footer{display:none!important}
+html.emb #side .pt{display:none}
+html.emb #sx{display:flex!important}
+#sx{display:none;position:sticky;top:0;z-index:5;justify-content:center;padding:8px;background:#fff}
+#sx button{width:44px;height:6px;padding:0;min-height:0;border:0;border-radius:3px;background:#c3cbd9}
+html.emb .w{max-width:none!important;padding:0!important;margin:0!important;height:100%;display:flex;flex-direction:column}
+html.emb #v4{flex:0 0 30%;height:auto!important;margin:0!important;border:0!important;border-radius:0!important}
+html.emb #v5{flex:1 1 auto;height:auto!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important}html.emb.scr,html.emb.scr body{overflow:auto!important}
+html.emb .cbar{transform:scale(.85);transform-origin:left top}html.emb #v4{flex:0 0 24%}

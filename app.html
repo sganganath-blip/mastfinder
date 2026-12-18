@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="da"><head><script src="i18n.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mastefinder</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f6f9;--line:#e1e6ee;--tx:#172033;--mut:#5d697e;--acc:#1c4fd7;--accs:#e9effd;--ok:#15803d}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#fff;border-bottom:1px solid var(--line);z-index:20}
+#q{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;font:inherit;background:var(--bg)}
+.ib{flex:0 0 44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;padding:0;cursor:pointer}
+.ib:active{background:var(--accs)}
+#lang{font:700 13px system-ui}
+#hint{padding:8px 14px;background:var(--accs);color:var(--acc);font-weight:600;font-size:15px;text-align:center;min-height:38px;z-index:20}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#track{display:flex;width:300%;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#track iframe{width:33.3333%;height:100%;border:0;background:#fff}
+.edge{position:absolute;top:0;bottom:0;width:22px;z-index:15;touch-action:pan-y}
+#eL{left:0}#eR{right:0}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:20}
+#dots{display:flex;gap:8px}
+#dots i{width:9px;height:9px;border-radius:50%;background:#c3cbd9;transition:.25s}
+#dots i.on{background:var(--acc);width:24px;border-radius:5px}
+#go{flex:1;height:52px;border:0;border-radius:26px;background:var(--acc);color:#fff;font:700 17px system-ui;cursor:pointer}
+#go:disabled{background:#c3cbd9}
+#back{flex:0 0 52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;visibility:hidden}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:30;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(23,32,51,.25);padding:12px 12px 10px;transform:translateY(110%);transition:transform .3s ease}
+.sheet.show{transform:none}
+.sheet h3{margin:0 0 8px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto}
+.chips button{flex:0 0 auto;min-width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font:700 18px system-ui}
+.chips button:active{background:var(--accs)}
+.sk{margin-top:2px;background:none;border:0;color:var(--mut);font:inherit;padding:8px}
+#tro{position:fixed;inset:0;z-index:60;background:rgba(23,32,51,.5);display:none;align-items:flex-end}
+#tro.show{display:flex}
+#tro>div{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80%;overflow:auto}
+.ach{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-top:8px;background:var(--bg);color:#9aa5b8}
+.ach b{font-size:16px}.ach .e{font-size:28px;filter:grayscale(1);opacity:.5}
+.ach.on{background:#e8f6ee;color:var(--ok)}.ach.on .e{filter:none;opacity:1}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;z-index:70;background:#172033;color:#fff;padding:10px 18px;border-radius:24px;font-weight:700;transition:.35s;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
+</style></head><body>
+<div id="app">
+ <div id="top">
+  <input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
+  <button class="ib" id="loc" aria-label="Min placering">📍</button>
+  <button class="ib" id="trb" aria-label="Trophies">🏆</button>
+  <button class="ib" id="lang"></button>
+ </div>
+ <div id="hint"></div><div id="msg"></div>
+ <div id="stage">
+  <div id="track">
+   <iframe id="f1" title="map"></iframe>
+   <iframe id="f2" title="3D"></iframe>
+   <iframe id="f3" title="understanding"></iframe>
+  </div>
+  <div class="edge" id="eL"></div><div class="edge" id="eR"></div>
+  <div class="sheet" id="fsh">
+   <h3 data-en="Which floor is your router on?">Hvilken etage står routeren på?</h3>
+   <div class="chips" id="fch"></div>
+   <button class="sk" id="fsk" data-en="Skip">Spring over</button>
+  </div>
+ </div>
+ <div id="bar">
+  <button id="back" aria-label="back">‹</button>
+  <div id="dots"><i></i><i></i><i></i></div>
+  <button id="go"></button>
+ </div>
+</div>
+<div id="tro"><div><h3 style="margin:0" data-en="Achievements">Bedrifter</h3><div id="al"></div><button class="sk" id="trc" data-en="Close">Luk</button></div></div>
+<div id="toast"></div>
+<script src="adr.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const base=location.pathname.replace(/[^/]*$/,"");
+let place=null,rh=null,scr=0,best=0,seenMast=false;
+const ACH=[["place","📍",T("Sted valgt","Place chosen")],["masts","📡",T("Master fundet","Masts found")],["best","🥇",T("Bedste mast set","Best mast seen")],["router","🟢",T("Router placeret","Router placed")],["learn","🎓",T("Forstået signalet","Signal understood")]];
+let got={};try{got=JSON.parse(localStorage.getItem("ach")||"{}")}catch(e){}
+function win(k){if(got[k])return;got[k]=1;try{localStorage.setItem("ach",JSON.stringify(got))}catch(e){}
+ const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
+function drawAch(){$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
+$("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro").classList.remove("show");
+$("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
+I18N.apply();document.title=T("Mastefinder","Mast finder");
+const F=[$("f1"),$("f2"),$("f3")];
+F[0].src="index.html?embed=1";F[1].src="sted.html?embed=1";F[2].src="signal.html?embed=1";
+function hint(){
+ let h;
+ if(scr===0)h=place?(seenMast?T("Tryk på ‘Se i 3D’","Tap ‘See in 3D’"):T("Tryk på et nummer for detaljer","Tap a number for details")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
+ else if(scr===1)h=best?T("Grøn linje = bedste valg: mast ","Green line = best choice: mast ")+best:T("Finder bedste mast…","Finding the best mast…");
+ else h=T("Større afstand = svagere signal","Longer distance = weaker signal");
+ $("hint").textContent=h}
+function show(i){
+ scr=Math.max(0,Math.min(2,i));$("track").style.transform="translateX(-"+scr*33.3333+"%)";
+ [...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===scr));
+ $("back").style.visibility=scr?"visible":"hidden";
+ const g=$("go");
+ if(scr===0){g.textContent=T("Se i 3D ›","See in 3D ›");g.disabled=!place}
+ else if(scr===1){g.textContent=T("Forstå signalet ›","Understand the signal ›");g.disabled=false}
+ else{g.textContent=T("‹ Til kortet","‹ To the map");g.disabled=false;win("learn")}
+ if(scr!==1)$("fsh").classList.remove("show");else needFloor();
+ F[0].contentWindow.postMessage({t:"closeSheet"},"*");
+ hint()}
+$("go").onclick=()=>show(scr===2?0:scr+1);$("back").onclick=()=>show(scr-1);
+// swipe on the edges and the bars
+let sx=null;
+function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+ el.addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)show(scr+(d<0?1:-1))},{passive:true})}
+["eL","eR","bar","hint"].forEach(i=>sw($(i)));
+$("fch").innerHTML=[0,1,2,3,4,5].map(n=>'<button data-f="'+n+'">'+(n===0?T("Stue","Ground"):n)+'</button>').join("")+'<button data-f="8">8+</button>';
+function setFloor(n){rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("router")}
+$("fch").onclick=e=>{const b=e.target.closest("button");if(b)setFloor(+b.dataset.f)};
+$("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*")};
+function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
+function setPlace(lat,lon,fromMap){
+ place={lat,lon};rh=null;best=0;seenMast=false;win("place");
+ if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon},"*");
+ F[1].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");
+ $("go").disabled=false;setTimeout(()=>win("masts"),900);hint()}
+addEventListener("message",e=>{const d=e.data||{};
+ if(d.t==="pick")setPlace(d.lat,d.lon,true);
+ else if(d.t==="mast"){seenMast=true;hint()}
+ else if(d.t==="best"&&d.ready){best=d.n;if(scr===1)win("best");hint()}});
+async function search(){const q=$("q").value.trim();if(!q)return;$("q").blur();
+ try{const a=await adrFind(q);if(!a){$("hint").textContent=T("Ingen adresse. Skriv vej + husnummer.","No address. Type street + number.");return}
+  show(0);setPlace(a.lat,a.lon,false)}catch(x){$("hint").textContent=T("Søgning mislykkedes","Search failed")}}
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+$("loc").onclick=()=>{if(!navigator.geolocation){$("hint").textContent=T("Placering understøttes ikke","Location not supported");return}
+ navigator.geolocation.getCurrentPosition(p=>{show(0);setPlace(p.coords.latitude,p.coords.longitude,false)},()=>{$("hint").textContent=T("Ingen placering – søg adresse eller tryk på kortet","No location – search an address or tap the map")},{enableHighAccuracy:true,timeout:15000})};
+drawAch();show(0);
+</script></body></html>

@@ -53,7 +53,7 @@ footer a{color:var(--acc)}
 </head>
 <body><script src="nav.js"></script>
 <div id="app">
-<aside id="side">
+<aside id="side"><div id="sx"><button aria-label="close" onclick="document.documentElement.classList.remove('sheet')"></button></div>
 <header>
 <div class="search"><input id="q" type="search" placeholder="Adresse, fx Nyby 6, Dragør" data-en-ph="Address, e.g. Nyby 6, Dragør" autocomplete="off" aria-label="Adresse"><button class="p ib" id="go" title="Søg" data-en-t="Search" aria-label="Søg"></button><button class="ib" id="loc" title="Min position" data-en-t="My position" aria-label="Min position"></button><button class="ib" id="cmp" title="Kompas" data-en-t="Compass" aria-label="Kompas"></button><button class="ib" id="camb" title="Kamera: se hvor masten er" data-en-t="Camera: see where the mast is" style="display:none"></button></div>
 <details class="flt"><summary data-en="Filter">Filter</summary><div class="chips" id="chips"></div>
@@ -90,7 +90,8 @@ const FILT={all:()=>true,"5g":t=>t[4],"4g":t=>t[3]&&!t[4],"5only":t=>t[4]&&!t[3]
 const GAP=90,EXTRA_MAX=4;
 const RAD=Math.PI/180,R=6371008.8;
 const CARD=T(["N","NNØ","NØ","ØNØ","Ø","ØSØ","SØ","SSØ","S","SSV","SV","VSV","V","VNV","NV","NNV"],["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]);
-const map=L.map("map",{zoomControl:true}).setView([56.1,10.6],7);
+const EMB=document.documentElement.classList.contains("emb");
+const map=L.map("map",{zoomControl:!EMB,minZoom:6,maxBounds:[[53.9,6.9],[58.4,16.2]],maxBoundsViscosity:1}).fitBounds([[54.55,8.0],[57.75,15.2]]);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
 let layer=L.layerGroup().addTo(map),here=null;
 
@@ -143,7 +144,7 @@ function nearest(lat,lon){
 function pick(lat,lon,label,live){
   here={lat,lon,label};
   layer.clearLayers();
-  const res=nearest(lat,lon).sort((a,b)=>(a.x?1:0)-(b.x?1:0)||a.d-b.d);
+  const res0=nearest(lat,lon).sort((a,b)=>(a.x?1:0)-(b.x?1:0)||a.d-b.d),lim0=res0.length>2?res0[2].d*2:1e9,res=res0.filter((r,n)=>n<3||r.d<=lim0).slice(0,8);
   const pts=[[lat,lon]];
   L.marker([lat,lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),zIndexOffset:1000}).addTo(layer);
   const out=document.getElementById("out");
@@ -156,7 +157,7 @@ function pick(lat,lon,label,live){
     pts.push([t[0],t[1]]);
     L.polyline([[lat,lon],[t[0],t[1]]],{color:c,weight:4,opacity:1,dashArray:r.i?"2 8":"10 8"}).addTo(layer);
     const mk=L.marker([t[0],t[1]],{icon:L.divIcon({className:"",html:`<div class="tw" style="--c:${c}">${n+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(layer);
-    mk.bindPopup(`<b>${CAR[r.k].n}</b><br>${esc(t[7])}<br>Mast ${esc(t[8])}`);
+    if(EMB)mk.on("click",()=>{document.documentElement.classList.add("sheet");const c=document.querySelector('#out .card[data-i="'+n+'"]');if(c){c.scrollIntoView({block:"start"});document.querySelectorAll("#out .card").forEach(x=>x.style.outline="");c.style.outline="3px solid "+c.style.getPropertyValue("--c")}parent.postMessage({t:"mast",n:n+1},"*")});else mk.bindPopup(`<b>${CAR[r.k].n}</b><br>${esc(t[7])}<br>Mast ${esc(t[8])}`);
     const tech=[t[3]?"4G":"",t[4]?"5G":""].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join("");
     const bands=[...new Set([...t[5],...t[6]])].sort((a,b)=>a-b).map(x=>`<span class="tag">${x} MHz</span>`).join("");
     const hi=t[4]&&t[6].some(x=>x>=3300);
@@ -165,12 +166,12 @@ function pick(lat,lon,label,live){
   });
   out.innerHTML=h;AIM=res.slice();renderAim();if(window.r3d)window.r3d();
   out.querySelectorAll(".card").forEach(e=>e.onclick=()=>{const r=res[+e.dataset.i];map.fitBounds([[lat,lon],[r.t[0],r.t[1]]],{padding:[70,70],maxZoom:17})});
-  if(!live||!fitted){if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:16});else map.setView([lat,lon],12);if(live)fitted=true}
+  if(!live||!fitted){const dd=res.map(r=>r.d),lim=dd.length>2?dd[2]*2:0,fp=[[lat,lon]];res.forEach((r,n)=>{if(n<3||r.d<=lim)fp.push([r.t[0],r.t[1]])});if(fp.length>1)map.fitBounds(fp,{padding:[60,60],maxZoom:16});else map.setView([lat,lon],12);if(live)fitted=true}
   history.replaceState(null,"","#"+lat.toFixed(6)+","+lon.toFixed(6));
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
 
-map.on("click",e=>{if(e.latlng.lat<54||e.latlng.lat>58||e.latlng.lng<7||e.latlng.lng>16)return;pick(e.latlng.lat,e.latlng.lng,"")});
+map.on("click",e=>{if(e.latlng.lat<54||e.latlng.lat>58||e.latlng.lng<7||e.latlng.lng>16)return;pick(e.latlng.lat,e.latlng.lng,"");if(EMB)parent.postMessage({t:"pick",lat:e.latlng.lat,lon:e.latlng.lng},"*")});
 
 const chips=document.getElementById("chips");
 CAR.forEach((c,k)=>{const e=document.createElement("div");e.className="chip";e.innerHTML=`<i style="background:${c.l}"></i>${c.n}`;e.onclick=()=>{on[k]=!on[k];e.classList.toggle("off",!on[k]);if(here)pick(here.lat,here.lon,here.label)};chips.appendChild(e)});
@@ -204,7 +205,7 @@ function startLive(quiet){
 }
 locB.onclick=()=>{if(wid!=null){stopLive()}else{lastP=null;startLive(false)}};
 map.on("dragstart",()=>{fitted=true});
-if(navigator.permissions&&navigator.permissions.query&&!location.hash)navigator.permissions.query({name:"geolocation"}).then(s=>{if(s.state!=="denied")startLive(true)}).catch(()=>{});
+if(!EMB&&navigator.permissions&&navigator.permissions.query&&!location.hash)navigator.permissions.query({name:"geolocation"}).then(s=>{if(s.state!=="denied")startLive(true)}).catch(()=>{});
 let head=null;var AIM=[],AIMSEL=0;
 function renderAim(){const el=document.getElementById("aim");if(!el)return;
   if(!AIM.length){el.innerHTML="";return}
@@ -248,6 +249,7 @@ const cmp=document.getElementById("cmp");
 }}
 const h=location.hash.match(/#(-?\d+\.\d+),(-?\d+\.\d+)/);
 h&&pick(parseFloat(h[1]),parseFloat(h[2]),"");
+addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto")pick(d.lat,d.lon,"");if(d.t==="closeSheet")document.documentElement.classList.remove("sheet")});
 </script>
 <div id="camov" style="display:none;position:fixed;inset:0;z-index:5000;background:#000;color:#e6edf7">
 <video id="cv" playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>

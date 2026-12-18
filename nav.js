@@ -1,4 +1,5 @@
 (function(){
+ var EMB=/[?&]embed=1/.test(location.search);if(EMB)document.documentElement.classList.add("emb");
  var T=window.T||function(d,e){return e};
  var S={
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
@@ -28,13 +29,15 @@
  lb.onclick=function(){window.setLang&&window.setLang(en?"da":"en")};
  n.appendChild(lb);
  document.body.insertBefore(n,document.body.firstChild);
+ if(EMB)n.style.display="none";
  var cp=document.createElement("div");cp.id="cprt";
  cp.textContent=en?"© 2026 MiraiTech Denmark. Addresses and terrain (DHM): Klimadatastyrelsen (CC BY 4.0). Mast data: Mastedatabasen, Digitaliseringsstyrelsen (CC0), may be outdated. Free, non-commercial tool.":"© 2026 MiraiTech Denmark. Adresser og terræn (DHM): Klimadatastyrelsen (CC BY 4.0). Mastedata: Mastedatabasen, Digitaliseringsstyrelsen (CC0), kan være forældet. Gratis, ikke-kommercielt værktøj.";
  cp.style.cssText="position:fixed;left:6px;bottom:2px;font:10px system-ui,sans-serif;opacity:.7;pointer-events:none;z-index:4";
  document.body.appendChild(cp);
+ if(EMB)cp.style.display="none";
  var mvc=function(){if(!document.querySelector("footer"))document.body.appendChild(cp)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mvc);window.addEventListener("load",mvc);
  // Start screen. cfg: brand, brandIcon, title, lead, cta, steps[[icon,title,text]], more[[href,icon,text]], fine, start()
- window.welcome=function(cfg){
+ window.welcome=function(cfg){if(EMB)return;
   var show=home||(!/[?&](lat|lon|go|q)=/.test(location.search)&&!location.hash);
   var w=document.createElement("div");w.id="welcome";w.hidden=!show;
   var s='<div class="wbar"><div class="brand"><i>'+IC(cfg.brandIcon)+'</i>'+cfg.brand+'</div><button class="lang" id="wl">'+(en?"DA":"EN")+'</button></div><main><h1>'+cfg.title+'</h1><p class="lead">'+cfg.lead+'</p><button class="p go" id="wgo">'+cfg.cta+IC("arrow")+'</button><ol>';

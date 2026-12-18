@@ -98,6 +98,12 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
  function paint(){
   if(!Z||!CUR)return;
   BK=(BL&&BL!=="far")?analyze():null;
+  if(BK&&LIM===null){
+   const j=CUR.sel.findIndex((r,j)=>!(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5));
+   const k=Math.max(3,j+1);
+   if(j>=0&&k<CUR.sel.length){LIM=k;draw();return}
+   LIM=0;
+  }
   const bs=m.getSource("blk");
   if(bs){const fs=[],seen=new Set();
    if(BL&&BL!=="far"){const o=ownOf();if(o){const own=o.b;seen.add(own);fs.push({type:"Feature",properties:{h:own.h,c:"#38bdf8"},geometry:{type:"Polygon",coordinates:[own.ring]}})}}
@@ -125,7 +131,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const up=e=>pts.delete(e.pointerId);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("wheel",e=>{e.preventDefault();S5.dist=Math.max(150,Math.min(3000,S5.dist*(1+e.deltaY*.001)))},{passive:false});
   (function loop(t){requestAnimationFrame(loop);const w=el.clientWidth;if(!w)return;
-   if(w!==S5.w){S5.w=w;rd.setSize(w,460);cam.aspect=w/460;cam.updateProjectionMatrix()}
+   if(w!==S5.w||el.clientHeight!==S5.h){S5.h=el.clientHeight;S5.w=w;const hh=el.clientHeight||460;rd.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix()}
    S5.rings.forEach((r,i)=>{const p=((t/2400)+(i%3)/3)%1;r.scale.setScalar(.05+p*r.userData.max);r.material.opacity=.9*(1-p)});
    const d=S5.dist,a=S5.az,e=S5.el;
    grp.traverse(o=>{if(o.isSprite){if(!o.userData.b)o.userData.b=[o.scale.x,o.scale.y];const k=Math.max(.2,Math.min(1.2,cam.position.distanceTo(o.getWorldPosition(v3))/1100));o.scale.set(o.userData.b[0]*k,o.userData.b[1]*k,1)}});
@@ -149,8 +155,14 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const nl=label("N",T("nord","north"),"#f8fafc");nl.position.set(0,20,-H*1.15);g.add(nl);
   const zh=z?z[0]:0,ry=Y(zh)+rh*vs;s.myEye=ry+6;
   if(z&&Y(zh)>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(6,6,Y(zh),10),new THREE.MeshLambertMaterial({color:0x475569}));p.position.y=Y(zh)/2;g.add(p)}
-  const me=new THREE.Mesh(new THREE.CylinderGeometry(7,7,Math.max(rh*vs,6),12),new THREE.MeshLambertMaterial({color:0xef4444}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
-  const dl=label(T("Dig","You"),z?Math.round(z[0]+rh)+" m":T("terræn ukendt","terrain unknown"),"#ef4444");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+40,0);dl.scale.set(84,23,1);g.add(dl);
+  const gm=new THREE.MeshLambertMaterial({color:0x16a34a});const me=new THREE.Mesh(new THREE.CylinderGeometry(2,2,Math.max(rh*vs,6),8),new THREE.MeshLambertMaterial({color:0x94a3b8}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
+  const rb=new THREE.Mesh(new THREE.BoxGeometry(26,8,18),gm);rb.position.y=Y(zh)+Math.max(rh*vs,6)+4;g.add(rb);
+  [-8,8].forEach(ax=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,16,6),gm);an.position.set(ax,Y(zh)+Math.max(rh*vs,6)+16,-5);g.add(an)});
+  const dl=label(T("Din router","Your router"),z?Math.round(z[0]+rh)+" m":"","#22c55e");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+50,0);dl.scale.set(84,23,1);g.add(dl);
+  let bestJ=-1;
+  if(!BK)sel.forEach((r,j)=>{if(!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});
+  if(BK){sel.forEach((r,j)=>{const blocked=(BK[j]||[]).some(e=>e.blocking&&e.b.h!==5);if(!blocked&&!r.x&&(bestJ<0||r.d<sel[bestJ].d))bestJ=j});if(bestJ<0)sel.forEach((r,j)=>{if(bestJ<0||r.d<sel[bestJ].d)bestJ=j})}
+  try{parent!==window&&parent.postMessage({t:"best",n:bestJ+1,ready:bestJ>=0},"*")}catch(e){}
   sel.forEach((r,j)=>{
    const b=B(here.lat,here.lon,r.t[0],r.t[1])*RAD,dd=r.d*sc,x=Math.sin(b)*dd,zz=-Math.cos(b)*dd;
    const tz=z?z[j+1]:0,base=Y(tz),top=base+DEF*vs,col=CAR[r.k].l;
@@ -161,7 +173,8 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const blkR=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h!==5),blkA=BK&&BK[j]&&BK[j].some(e=>e.blocking&&e.b.h===5);
    const blk=blkR||blkA;
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blkR?"#ef4444":blkA?"#f59e0b":col)}));g.add(ln);
-   const lb=badge(j+1,"",col);lb.position.set(x,top+32,zz);g.add(lb);
+   if(j===bestJ){const A=new THREE.Vector3(x,top+5,zz),Bv=new THREE.Vector3(0,ry,0),len=A.distanceTo(Bv),cy=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,len,10),new THREE.MeshBasicMaterial({color:0x22c55e}));cy.position.copy(A).add(Bv).multiplyScalar(.5);cy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(cy)}
+   const lb=badge(j+1,"",j===bestJ?"#22c55e":col);lb.position.set(x,top+32,zz);g.add(lb);
   });
   if(BK&&z){
    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
@@ -226,6 +239,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   h+='</table><div class="s" style="margin-top:6px">'+T("Terræn: Danmarks Højdemodel (DHM), Klimadatastyrelsen, CC BY 4.0. Mastehøjde er <b>ikke offentlig</b>; ","Terrain: Danish Elevation Model (DHM), Danish Agency for Climate Data, CC BY 4.0. Mast height is <b>not public</b>; ")+DEF+T(" m er en antagelse. Bygninger: OpenStreetMap (OpenFreeMap), kun hvor højden er registreret – ellers et standardtal (ofte 5 m); træer er ikke med. Rødt = bygning vurderes at ligge over sigtelinjen; gult = bygning på præcis 5 m, som ofte er et standardtal og derfor usikker. Et estimat, ikke et sikkert resultat for signal eller fri sigtelinje."," m is an assumption. Buildings: OpenStreetMap (OpenFreeMap), only where the height is recorded – otherwise a default figure (often 5 m); trees are not included. Red = building judged to be above the line of sight; yellow = building at exactly 5 m, which is often a default figure and therefore uncertain. An estimate, not a reliable result for signal or clear line of sight.")+'</div>';
   box.innerHTML=h;
  }
+ let LIM=null;
  function draw(){
   mk.forEach(x=>x.remove());mk=[];if(!m||!here||!window.TOWERS)return;
   const best=[[],[],[]],sel=[];
@@ -235,10 +249,9 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const me=document.createElement("div");me.style.cssText="width:18px;height:18px;border-radius:50%;background:#ef4444;border:3px solid #fff";
   mk.push(new maplibregl.Marker({element:me}).setLngLat([here.lon,here.lat]).addTo(m));
   const list=[];
-  best.forEach((a,k)=>{a.sort((x,y)=>x.d-y.d);a.slice(0,2).forEach((r,i)=>list.push({t:r.t,d:r.d,k,i}))});
-  // Same rule as the Mast finder: while a gap between neighbouring masts exceeds 90 degrees,
-  // add the nearest mast (within 5 km) in the middle half of that gap (max 4 extra, estimates)
-  for(let n=0;n<4&&list.length;n++){
+  best.forEach((a,k)=>a.forEach(r=>list.push({t:r.t,d:r.d,k,i:0})));
+  list.sort((x,y)=>x.d-y.d);const l3=list.length>2?list[2].d*2:1e9;list.splice(0,list.length,...list.filter((r,n)=>n<3||r.d<=l3));list.splice(LIM||8);
+  for(let n=0;false&&n<4&&list.length;n++){
    const bs=list.map(x=>B(here.lat,here.lon,x.t[0],x.t[1])).sort((a,b)=>a-b);
    let gap=bs[0]+360-bs[bs.length-1],from=bs[bs.length-1];
    for(let j=1;j<bs.length;j++)if(bs[j]-bs[j-1]>gap){gap=bs[j]-bs[j-1];from=bs[j-1]}
@@ -270,11 +283,12 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   });
   const src=m.getSource("ln");if(src)src.setData({type:"FeatureCollection",features:feats});
   const bb=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
-  m.fitBounds(bb,{padding:60,pitch:0,maxZoom:17,duration:800});
+  const dl=sel.length>2?sel[2].d*2:0,fb2=sel.reduce((a,r,n)=>(n<3||r.d<=dl)?a.extend([r.t[1],r.t[0]]):a,new maplibregl.LngLatBounds([here.lon,here.lat],[here.lon,here.lat]));
+  m.fitBounds(fb2,{padding:60,pitch:0,maxZoom:17,duration:800});
   build5(here,sel,null);
   elev(here,sel);
  }
- function setHere(lat,lon,alt,gps){here={lat,lon,gps:!!gps};msg(alt!=null?T("Højde fra telefonen: ca. ","Height from the phone: about ")+Math.round(alt)+T(" m (unøjagtig, ofte ±10–50 m)"," m (inaccurate, often ±10–50 m)"):(gps?T("Telefonen gav ingen højde.","The phone gave no height."):""));draw()}
+ function setHere(lat,lon,alt,gps){LIM=null;here={lat,lon,gps:!!gps};msg(alt!=null?T("Højde fra telefonen: ca. ","Height from the phone: about ")+Math.round(alt)+T(" m (unøjagtig, ofte ±10–50 m)"," m (inaccurate, often ±10–50 m)"):(gps?T("Telefonen gav ingen højde.","The phone gave no height."):""));draw()}
  function init(){
   if(m)return;
   if(!window.maplibregl||!window.TOWERS){$("v4").innerHTML='<div class="s" style="padding:20px">'+T("Kortet eller mastedata kunne ikke indlæses.","The map or mast data could not be loaded.")+'</div>';return}
@@ -287,6 +301,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   m.on("load",()=>{m.addSource("ln",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addSource("blk",{type:"geojson",data:{type:"FeatureCollection",features:[]}});m.addLayer({id:"blk",type:"fill-extrusion",source:"blk",paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-height":["get","h"],"fill-extrusion-opacity":.9}});m.addLayer({id:"ln",type:"line",source:"ln",paint:{"line-color":["get","c"],"line-width":3,"line-opacity":.9}});draw()});
   m.on("click",e=>setHere(e.lngLat.lat,e.lngLat.lng,null));
  }
+ window.gotoPlace=function(lat,lon,rh){init();if(rh!=null&&rh!=="")$("rh").value=rh;if(m.getSource("ln"))setHere(lat,lon,null);else m.once("load",()=>setHere(lat,lon,null))};
  window.loc4=function(){init();if(m)setTimeout(()=>m.resize(),50)};
  async function find(){
   const q=$("adr").value.trim();if(!q)return;msg(T("Søger…","Searching…"));
@@ -302,5 +317,6 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   navigator.geolocation.getCurrentPosition(p=>setHere(p.coords.latitude,p.coords.longitude,p.coords.altitude,true),e=>{msg(T("Kunne ikke finde din placering (","Could not find your location (")+e.message+T("). Skriv din adresse i søgefeltet, eller tryk på kortet, hvor du er.","). Type your address in the search field, or tap the map where you are."));$("adr").focus()},{enableHighAccuracy:true,timeout:15000})};
  $("fl").addEventListener("change",()=>{const f=Math.max(0,parseInt($("fl").value)||0);$("rh").value=f*3+2;$("rh").dispatchEvent(new Event("change"))});
 })();
-window.addEventListener("load",()=>window.loc4());
+window.addEventListener("load",()=>{window.loc4();const q=new URLSearchParams(location.search);if(q.get("lat"))window.gotoPlace(+q.get("lat"),+q.get("lon"),q.get("rh"))});
+addEventListener("message",e=>{const d=e.data||{};if(d.t==="goto")window.gotoPlace(d.lat,d.lon,d.rh);if(d.t==="rh"){$("rh").value=d.v;$("rh").dispatchEvent(new Event("change"))}});
 </script></body></html>
