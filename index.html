@@ -114,12 +114,16 @@ const ACH=[["place","📍",T("Sted valgt","Place selected")],["compass","🧭",T
 let got={};try{got=JSON.parse(localStorage.getItem("ach3")||"{}")}catch(e){}
 function win(k){if(got[k])return;got[k]=1;try{localStorage.setItem("ach3",JSON.stringify(got))}catch(e){}
  const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
-function drawAch(){$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
+function drawAch(){$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'" data-k="'+a[0]+'" style="cursor:pointer"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
+$("al").onclick=e=>{const c=e.target.closest(".ach");if(!c)return;const k=c.dataset.k;$("tro").classList.remove("show");
+ if(k==="place"||!place){show(0);return}
+ if(k==="compass"){show(0);if(!cmpOn)$("cmp").click();return}
+ show(1);if(k==="floor")setTimeout(()=>$("fsh").classList.add("show"),350)};
 $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro").classList.remove("show");
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=30";
+F[0].src="sted.html?embed=1&v=31";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
