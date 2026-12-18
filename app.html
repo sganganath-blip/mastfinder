@@ -119,11 +119,11 @@ $("trb").onclick=()=>$("tro").classList.add("show");$("trc").onclick=()=>$("tro"
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=20";
+F[0].src="sted.html?embed=1&v=21";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
- else if(scr===0)h=place?T("Tryk på ‘Se i 3D’ for detaljer og valg","Tap ‘See in 3D’ for details and choice"):T("Tryk på kortet, hvor du bor","Tap the map where you live");
+ else if(scr===0)h=place?(!cmpOn?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for detaljer og valg","Tap ‘See in 3D’ for details and choice")):T("Tryk på kortet, hvor du bor","Tap the map where you live");
  else if(scr===1)h=T("Tryk på et nummer for at se status","Tap a number to see its status");
  $("hint").textContent=h}
 let adjm=false;
@@ -180,10 +180,10 @@ let cmpOn=false,hd=null,hq=false;
 function hs(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;hd=h;
  if(!hq){hq=true;requestAnimationFrame(()=>{hq=false;if(cmpOn)F[0].contentWindow.postMessage({t:"head",h:hd},"*")})}}
 $("cmp").onclick=async()=>{
- if(cmpOn){cmpOn=false;document.documentElement.classList.remove("cmpm");if(winH!=null)setWin(null);$("cmp").classList.remove("live");removeEventListener("deviceorientationabsolute",hs,true);removeEventListener("deviceorientation",hs,true);F[0].contentWindow.postMessage({t:"head",h:null},"*");return}
+ if(cmpOn){cmpOn=false;document.documentElement.classList.remove("cmpm");hint();if(winH!=null)setWin(null);$("cmp").classList.remove("live");removeEventListener("deviceorientationabsolute",hs,true);removeEventListener("deviceorientation",hs,true);F[0].contentWindow.postMessage({t:"head",h:null},"*");return}
  if(!("DeviceOrientationEvent" in window)){$("hint").textContent=T("Ingen kompas i denne enhed","No compass on this device");return}
  try{if(typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return}}catch(e){return}
- cmpOn=true;document.documentElement.classList.add("cmpm");$("cmp").classList.add("live");addEventListener("deviceorientationabsolute",hs,true);addEventListener("deviceorientation",hs,true);
+ cmpOn=true;document.documentElement.classList.add("cmpm");hint();$("cmp").classList.add("live");addEventListener("deviceorientationabsolute",hs,true);addEventListener("deviceorientation",hs,true);
  setTimeout(()=>{if(cmpOn&&hd==null)$("hint").textContent=T("Ingen kompas-signal fra denne enhed","No compass signal from this device")},2500)};
 let winH=null;
 function setWin(h){winH=h;$("win").classList.toggle("live",h!=null);$("wsh").classList.remove("show");F[0].contentWindow.postMessage({t:"win",h:h},"*");hint()}
