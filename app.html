@@ -67,15 +67,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 html.adjm #adj{display:block;background:var(--acc)}
 #win{position:absolute;right:10px;top:calc(212px + env(safe-area-inset-top));z-index:6;display:none}
 html.adjm.cmpm #win{display:block}#win.live{background:var(--acc)}
+#dots[hidden],#back[hidden]{display:none!important}#qp{flex:1;min-width:0;height:44px;border:0;border-radius:22px;padding:0 16px;font:600 15px system-ui;background:#fff;box-shadow:0 2px 10px rgba(23,32,51,.2);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+html.placed #q{display:none}html.placed #qp:not([hidden]){display:block}
+html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content:flex-end}
+#seg{display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:3px;box-shadow:0 2px 10px rgba(23,32,51,.2)}
+#seg button{border:0;background:none;border-radius:11px;padding:10px 14px;font:700 14px system-ui;color:var(--mut);cursor:pointer}
+#seg button.on{background:var(--acc);color:#fff}#seg button:disabled{opacity:.4}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
 #rep{position:fixed;inset:0;z-index:200;overflow:auto;background:#f4f6f9;padding:16px 16px 28px;color:#172033}#rep[hidden]{display:none}#rep .rp{max-width:560px;margin:0 auto}#rep h2{margin:4px 0 2px;font-size:24px}#rep .sub{color:#5d697e;font-size:13px;margin-bottom:12px}#rep table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(23,32,51,.1)}#rep td{white-space:pre-line;padding:11px 14px;border-bottom:1px solid #e1e6ee;font-size:15px;vertical-align:top}#rep td:first-child{color:#5d697e;width:38%}#rep tr:last-child td{border:0}#rep .fine{color:#5d697e;font-size:12.5px;margin:12px 0}#rep .ba{display:grid;gap:8px;margin-top:14px}#rep .ba button{min-height:52px;border-radius:14px;border:1px solid #c9d2e3;background:#fff;font-size:16px;font-weight:700;color:#172033}#rep .ba .p{background:#1c4fd7;color:#fff;border-color:#1c4fd7}@media print{body>*:not(#rep){display:none!important}#rep{position:static;overflow:visible}#rep .ba{display:none}}
 </style></head><body>
 <div id="app">
  <div id="top">
-  <input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
+  <button id="qp" hidden></button><input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
   <button class="ib" id="loc" aria-label="Min placering">📍</button>
   <button class="ib" id="trb" aria-label="Trophies">🏆</button>
-  <button class="ib" id="lang"></button>
+  <button class="ib" id="lang"></button><button class="ib" id="mnb" aria-label="Menu">☰</button><div id="mnu" hidden style="position:absolute;right:8px;top:100%;margin-top:4px;background:#fff;color:#111;border-radius:12px;box-shadow:0 6px 24px #0005;padding:6px;z-index:30;min-width:190px;font:600 15px system-ui,sans-serif"></div>
  </div>
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
  <button class="ib" id="adj" aria-label="Flyt router">📌</button>
@@ -99,8 +105,8 @@ html.adjm.cmpm #win{display:block}#win.live{background:var(--acc)}
   </div>
  </div>
  <div id="bar">
-  <button id="back" aria-label="back">‹</button>
-  <div id="dots"><i></i><i></i></div>
+  <button id="back" aria-label="back" hidden>‹</button><div id="seg" role="tablist"><button data-s="0" class="on">🗺 <span data-en="Map">Kort</span></button><button data-s="1">🧊 3D</button></div>
+  <div id="dots" hidden><i></i><i></i></div>
   <button id="go"></button>
  </div>
 </div>
@@ -121,6 +127,7 @@ $("al").onclick=e=>{const c=e.target.closest(".ach");if(!c)return;const k=c.data
  if(k==="compass"){show(0);if(!cmpOn)$("cmp").click();return}
  show(1);if(k==="floor")setTimeout(()=>$("fsh").classList.add("show"),350);if(k==="masts")setTimeout(()=>{if(chosen)detail(chosen);else $("hint").textContent=T("Tryk på et nummer, og vælg en mast","Tap a number, then choose a mast")},350)};
 $("trb").onclick=()=>$("tro").classList.toggle("show");$("tro").onclick=e=>{if(e.target===$("tro"))$("tro").classList.remove("show")};$("trc").onclick=()=>$("tro").classList.remove("show");
+$("mnb").onclick=e=>{e.stopPropagation();const m=$("mnu");if(!m.hidden){m.hidden=true;return}const L=[["https://sganganath-blip.github.io/","🏠",T("Alle værktøjer","All tools")],["index.html?home","📡","Mastfinder start"],["sted.html","🧊",T("Sted 3D","Place 3D")],["signal.html","👁",T("Signalforståelse","Signal understanding")]];m.innerHTML=L.map(x=>'<a href="'+x[0]+'" style="display:block;padding:11px 12px;color:inherit;text-decoration:none">'+x[1]+' '+x[2]+'</a>').join("");m.hidden=false};document.addEventListener("click",()=>{$("mnu").hidden=true});
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
@@ -135,7 +142,7 @@ let adjm=false;
 function show(i){
  adjm=false;
  scr=Math.max(0,Math.min(1,i));document.documentElement.classList.toggle("adjm",scr===1);F[0].classList.add("fd");setTimeout(()=>F[0].classList.remove("fd"),260);F[0].contentWindow.postMessage({t:"view",v:scr?"3d":"map"},"*");if(scr===1)win("v3d");
- [...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===scr));
+ [...$("seg").children].forEach((d,k)=>d.classList.toggle("on",k===scr));$("seg").children[1].disabled=!place;
  $("back").style.visibility=scr?"visible":"hidden";
  const g=$("go");
  if(scr===0){g.textContent=T("Se i 3D ›","See in 3D ›");g.disabled=!place}
@@ -144,7 +151,10 @@ function show(i){
  $("dsh").classList.remove("show");
  F[0].contentWindow.postMessage({t:"closeSheet"},"*");
  hint()}
-$("go").onclick=()=>show(scr===1?0:1);$("back").onclick=()=>show(scr-1);
+$("seg").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)show(+b.dataset.s)};
+function pill(){const p=$("qp");if(!place){document.documentElement.classList.remove("placed");p.hidden=true;return}p.hidden=false;p.textContent="📍 "+(adrTxt||T("Valgt sted","Chosen place"));document.documentElement.classList.add("placed")}
+$("qp").onclick=()=>{document.documentElement.classList.remove("placed");$("q").value="";$("q").focus()};
+$("go").onclick=()=>{if(scr===1){place=null;adrTxt="";pill()}show(scr===1?0:1)};$("back").onclick=()=>show(scr-1);
 // swipe on the edges and the bars
 let sx=null;
 function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
@@ -160,7 +170,7 @@ function setPlace(lat,lon,fromMap){
  place={lat,lon};rh=null;fl=null;best=0;seenMast=false;ownOk.clear();chosen=null;delete got.floor;delete got.masts;drawAch();cmpNag=true;clearTimeout(cmpT);cmpT=setTimeout(()=>{cmpNag=false;hint()},6000);win("place");
  if(!fromMap&&winH!=null){winH=null;$("win").classList.remove("live");F[0].contentWindow.postMessage({t:"win",h:null},"*")}
  if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");else F[0].contentWindow.postMessage({t:"rh",v:2},"*");
- $("go").disabled=false;hint()}
+ $("go").disabled=false;setTimeout(()=>{pill();$("seg").children[1].disabled=false},0);hint()}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
 function bw(d){const w=b=>b===3500?"3500: "+T("op til ca. 100+ MHz (afhænger af selskab)","up to about 100+ MHz (depends on operator)"):b>=1800?b+": 10–20 MHz":b+": 5–20 MHz";const l=[];if(d.b4&&d.b4.length)l.push("4G "+d.b4.map(w).join(" · "));if(d.b5&&d.b5.length)l.push("5G "+d.b5.filter(b=>b>=3000).map(w).join(" · ")+(d.b5.some(b=>b<3000)?" · "+T("lavbånd delt med 4G","low bands shared with 4G"):""));return l.length?l.join("\n"):"-"}
 function report(d){ const st={ok:T("Frit udsyn","Clear view"),r:T("Anden bygning i vejen","Another building in the way"),a:T("Usikker bygning i vejen","Uncertain building in the way")}[d.st]||T("Ukendt","Unknown");
@@ -174,7 +184,7 @@ function report(d){ const st={ok:T("Frit udsyn","Clear view"),r:T("Anden bygning
  $("rpp").onclick=()=>print();
  $("rps").onclick=()=>{const tx="Mastfinder\n"+rows.map(x=>x[0]+": "+x[1]).join("\n");if(navigator.share)navigator.share({title:"Mastfinder",text:tx}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>{$("rps").textContent=T("Kopieret","Copied")})};
  $("rpb").onclick=()=>{r.hidden=true};
- $("rph").onclick=()=>{location.href="index.html?home"}}function detail(d){
+$("rph").onclick=()=>{location.href="index.html?home"}}function detail(d){
  const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",d.own?T("Anden bygning i vejen + tjek egen bygning","Another building in the way + check your own building"):T("Anden bygning i vejen","Another building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
  $("dc").innerHTML='<div class="dh"><div class="dn" style="background:'+d.col+'">'+d.n+'</div><div class="dt"><b>'+esc(d.name)+'</b><span>'+d.dist+(chosen&&chosen.n===d.n?" · 🟢 "+T("valgt mast","selected mast"):"")+'</span></div><button class="dx" id="dxx">✕</button></div>'
   +'<div>'+(d.g5?'<span class="tg g">5G</span>':"")+(d.g4?'<span class="tg">4G</span>':"")+(st?'<span class="tg '+st[0]+'">'+st[1]+'</span>':"")+(d.own&&d.st==="ok"?(ownOk.has(d.n+d.name)?'<span class="tg g">✓ '+T("Egen bygning: frit udsyn bekræftet","Own building: clear view confirmed")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">'+T("Fortryd","Undo")+'</button>':'<span class="tg a">⚠ '+T("Tjek din egen bygnings vægge","Check your own building walls")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">✓ '+T("Frit udsyn","Clear view")+'</button>'):"")+(d.est?'<span class="tg a">'+T("estimat","estimate")+'</span>':"")+'</div>'

@@ -21,7 +21,7 @@
  var cur=location.pathname.split("/").pop()||"index.html";if(cur==="index.html")cur="app.html";
  var home=/[?&]home\b/.test(location.search);
  var n=document.createElement("nav");n.id="gnav";n.setAttribute("aria-label",T("Sider","Pages"));
- var h='<a class="brand" href="index.html?home" title="'+T("Startside","Start page")+'"><i>'+IC("mast")+'</i><span>Mastfinder</span></a><div class="tabs">';
+ var h='<a class="all" href="https://sganganath-blip.github.io/" style="font:600 12px system-ui,sans-serif;color:inherit;text-decoration:none;padding:6px 8px;opacity:.85;white-space:nowrap" title="'+T("Alle værktøjer","All tools")+'">‹ '+T("Værktøjer","Tools")+'</a><a class="brand" href="index.html?home" title="'+T("Startside","Start page")+'"><i>'+IC("mast")+'</i><span>Mastfinder</span></a><div class="tabs">';
  P.forEach(function(p){h+='<a href="'+p[0]+'"'+(cur===p[0]&&!home?' class="on" aria-current="page"':'')+' title="'+p[3]+'">'+IC(p[1])+'<b>'+p[2]+'</b></a>'});
  n.innerHTML=h+'</div>';
  var lb=document.createElement("button");
@@ -40,7 +40,7 @@
  window.welcome=function(cfg){if(EMB)return;
   var show=home||(!/[?&](lat|lon|go|q)=/.test(location.search)&&!location.hash);
   var w=document.createElement("div");w.id="welcome";w.hidden=!show;
-  var s='<div class="wbar"><div class="brand"><i>'+IC(cfg.brandIcon)+'</i>'+cfg.brand+'</div><button class="lang" id="wl">'+(en?"DA":"EN")+'</button></div><main><h1>'+cfg.title+'</h1><p class="lead">'+cfg.lead+'</p><button class="p go" id="wgo">'+cfg.cta+IC("arrow")+'</button><ol>';
+  var s='<div class="wbar"><div class="brand"><i>'+IC(cfg.brandIcon)+'</i>'+cfg.brand+'</div><a href="https://sganganath-blip.github.io/" style="margin-left:auto;margin-right:10px;font:600 13px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.85">‹ '+T("Alle værktøjer","All tools")+'</a><button class="lang" id="wl">'+(en?"DA":"EN")+'</button></div><main><h1>'+cfg.title+'</h1><p class="lead">'+cfg.lead+'</p><button class="p go" id="wgo">'+cfg.cta+IC("arrow")+'</button><ol>';
   cfg.steps.forEach(function(x,i){s+='<li><i>'+IC(x[0])+'</i><div>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</div></li>'});
   s+='</ol><div class="more">';
   (cfg.more||[]).forEach(function(m){s+='<a href="'+m[0]+'">'+IC(m[1])+m[2]+'</a>'});
