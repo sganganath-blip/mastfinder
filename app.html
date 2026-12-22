@@ -68,6 +68,7 @@ html.adjm #adj{display:block;background:var(--acc)}
 #win{position:absolute;right:10px;top:calc(212px + env(safe-area-inset-top));z-index:6;display:none}
 html.adjm.cmpm #win{display:block}#win.live{background:var(--acc)}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
+#rep{position:fixed;inset:0;z-index:200;overflow:auto;background:#f4f6f9;padding:16px 16px 28px;color:#172033}#rep[hidden]{display:none}#rep .rp{max-width:560px;margin:0 auto}#rep h2{margin:4px 0 2px;font-size:24px}#rep .sub{color:#5d697e;font-size:13px;margin-bottom:12px}#rep table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(23,32,51,.1)}#rep td{white-space:pre-line;padding:11px 14px;border-bottom:1px solid #e1e6ee;font-size:15px;vertical-align:top}#rep td:first-child{color:#5d697e;width:38%}#rep tr:last-child td{border:0}#rep .fine{color:#5d697e;font-size:12.5px;margin:12px 0}#rep .ba{display:grid;gap:8px;margin-top:14px}#rep .ba button{min-height:52px;border-radius:14px;border:1px solid #c9d2e3;background:#fff;font-size:16px;font-weight:700;color:#172033}#rep .ba .p{background:#1c4fd7;color:#fff;border-color:#1c4fd7}@media print{body>*:not(#rep){display:none!important}#rep{position:static;overflow:visible}#rep .ba{display:none}}
 </style></head><body>
 <div id="app">
  <div id="top">
@@ -104,12 +105,12 @@ html.adjm.cmpm #win{display:block}#win.live{background:var(--acc)}
  </div>
 </div>
 <div id="tro"><div><h3 style="margin:0" data-en="Achievements">Bedrifter</h3><div id="al"></div><button class="sk" id="trc" data-en="Close">Luk</button></div></div>
-<div id="toast"></div>
+<div id="rep" hidden></div><div id="toast"></div>
 <script src="adr.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i);
 const base=location.pathname.replace(/[^/]*$/,"");
-let cmpNag=false,cmpT=0,chosen=null;const ownOk=new Set();let place=null,rh=null,scr=0,best=0,seenMast=false;
+let cmpNag=false,cmpT=0,chosen=null,fl=null,adrTxt="";const ownOk=new Set();let place=null,rh=null,scr=0,best=0,seenMast=false;
 const ACH=[["place","📍",T("Sted valgt","Place selected")],["compass","🧭",T("Kompas tændt","Compass on")],["v3d","🧊",T("3D-visning valgt","3D view selected")],["floor","🏢",T("Etage valgt","Floor selected")],["masts","📡",T("Mast valgt","Mast selected")]];
 let got={};
 function win(k){if(got[k])return;got[k]=1;
@@ -150,36 +151,48 @@ function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{p
  el.addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)show(scr+(d<0?1:-1))},{passive:true})}
 ["eL","eR","bar","hint"].forEach(i=>sw($(i)));
 $("fch").innerHTML=[0,1,2,3,4,5].map(n=>'<button data-f="'+n+'">'+(n===0?T("Stue","Ground"):n)+'</button>').join("")+'<button data-f="8">8+</button>';
-function setFloor(n){rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("floor");askWin();hint()}
+function setFloor(n){fl=n;rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("floor");askWin();hint()}
 $("fch").onclick=e=>{const b=e.target.closest("button");if(b)setFloor(+b.dataset.f)};
-$("fsk").onclick=()=>{rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*");askWin();hint()};
+$("fsk").onclick=()=>{fl=null;rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*");askWin();hint()};
 function askWin(){}
 function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
 function setPlace(lat,lon,fromMap){
- place={lat,lon};rh=null;best=0;seenMast=false;ownOk.clear();chosen=null;delete got.floor;delete got.masts;drawAch();cmpNag=true;clearTimeout(cmpT);cmpT=setTimeout(()=>{cmpNag=false;hint()},6000);win("place");
+ place={lat,lon};rh=null;fl=null;best=0;seenMast=false;ownOk.clear();chosen=null;delete got.floor;delete got.masts;drawAch();cmpNag=true;clearTimeout(cmpT);cmpT=setTimeout(()=>{cmpNag=false;hint()},6000);win("place");
  if(!fromMap&&winH!=null){winH=null;$("win").classList.remove("live");F[0].contentWindow.postMessage({t:"win",h:null},"*")}
  if(!fromMap)F[0].contentWindow.postMessage({t:"goto",lat,lon,rh:2},"*");else F[0].contentWindow.postMessage({t:"rh",v:2},"*");
  $("go").disabled=false;hint()}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
-function detail(d){
+function bw(d){const w=b=>b===3500?"3500: "+T("op til ca. 100+ MHz (afhænger af selskab)","up to about 100+ MHz (depends on operator)"):b>=1800?b+": 10–20 MHz":b+": 5–20 MHz";const l=[];if(d.b4&&d.b4.length)l.push("4G "+d.b4.map(w).join(" · "));if(d.b5&&d.b5.length)l.push("5G "+d.b5.filter(b=>b>=3000).map(w).join(" · ")+(d.b5.some(b=>b<3000)?" · "+T("lavbånd delt med 4G","low bands shared with 4G"):""));return l.length?l.join("\n"):"-"}
+function report(d){ const st={ok:T("Frit udsyn","Clear view"),r:T("Anden bygning i vejen","Another building in the way"),a:T("Usikker bygning i vejen","Uncertain building in the way")}[d.st]||T("Ukendt","Unknown");
+ const own=d.own?(ownOk.has(d.n+d.name)?T("Frit udsyn bekræftet af dig","Clear view confirmed by you"):T("Tjek din egen bygnings vægge","Check your own building walls")):T("Ingen problem fundet","No problem found");
+ const fr=fl==null?T("Ikke valgt","Not selected"):(fl===0?T("Stue","Ground floor"):fl+". "+T("sal","floor"));
+ const tech=[d.g5?"5G":"",d.g4?"4G":""].filter(Boolean).join(" / ")||"-";
+ const gps=place?place.lat.toFixed(5)+", "+place.lon.toFixed(5):"-";
+ const rows=[[T("Dato","Date"),new Date().toLocaleString(window.LANG==="en"?"en-GB":"da-DK")],[T("Din adresse","Your address"),adrTxt||T("Ikke angivet (valgt på kortet / GPS)","Not given (picked on the map / GPS)")],[T("Din position (GPS)","Your location (GPS)"),gps],[T("Etage","Floor"),fr],[T("Valgt mast","Chosen mast"),"#"+d.n+" · "+d.name],[T("Afstand","Distance"),d.dist],[T("Teknik","Technology"),tech],[T("4G (LTE) bærebølger","4G (LTE) carriers"),d.b4&&d.b4.length?d.b4.join(", ")+" MHz":"-"],[T("5G bærebølger","5G carriers"),d.b5&&d.b5.length?d.b5.join(", ")+" MHz":"-"],[T("Mulig båndbredde (typisk)","Possible bandwidth (typical)"),bw(d)],[T("Mastens adresse","Mast address"),(d.addr||"-")+(d.id?" · "+d.id:"")],[T("Udsyn","View"),st+(d.est?" ("+T("estimat","estimate")+")":"")],[T("Egen bygning","Own building"),own]];
+ const r=$("rep");r.innerHTML='<div class="rp"><h2>'+T("Rapport","Report")+' – Mastfinder</h2><div class="sub">MiraiTech Denmark</div><table>'+rows.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+'</table><div class="fine">'+T("Resultatet er et skøn. Båndbredde er typiske kanalbredder, ikke målt, og hastighed afhænger af belastning. Mastens højde og bygninger er ikke altid kendt, så frit udsyn er ikke garanteret. Mastedata: Mastedatabasen, kan være forældet.","The result is an estimate. Bandwidth shows typical channel widths, not measured, and speed depends on load. Mast height and buildings are not always known, so a clear view is not guaranteed. Mast data: Mastedatabasen, may be outdated.")+'</div><div class="ba"><button class="p" id="rpp">'+T("Gem som PDF / print","Save as PDF / print")+'</button><button id="rps">'+T("Del","Share")+'</button><button id="rpb">'+T("Tilbage til kortet","Back to the map")+'</button><button id="rph">'+T("Til hovedmenu","Main menu")+'</button></div></div>';
+ r.hidden=false;$("dsh").classList.remove("show");
+ $("rpp").onclick=()=>print();
+ $("rps").onclick=()=>{const tx="Mastfinder\n"+rows.map(x=>x[0]+": "+x[1]).join("\n");if(navigator.share)navigator.share({title:"Mastfinder",text:tx}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>{$("rps").textContent=T("Kopieret","Copied")})};
+ $("rpb").onclick=()=>{r.hidden=true};
+ $("rph").onclick=()=>{location.href="index.html?home"}}function detail(d){
  const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",d.own?T("Anden bygning i vejen + tjek egen bygning","Another building in the way + check your own building"):T("Anden bygning i vejen","Another building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
  $("dc").innerHTML='<div class="dh"><div class="dn" style="background:'+d.col+'">'+d.n+'</div><div class="dt"><b>'+esc(d.name)+'</b><span>'+d.dist+(chosen&&chosen.n===d.n?" · 🟢 "+T("valgt mast","selected mast"):"")+'</span></div><button class="dx" id="dxx">✕</button></div>'
   +'<div>'+(d.g5?'<span class="tg g">5G</span>':"")+(d.g4?'<span class="tg">4G</span>':"")+(st?'<span class="tg '+st[0]+'">'+st[1]+'</span>':"")+(d.own&&d.st==="ok"?(ownOk.has(d.n+d.name)?'<span class="tg g">✓ '+T("Egen bygning: frit udsyn bekræftet","Own building: clear view confirmed")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">'+T("Fortryd","Undo")+'</button>':'<span class="tg a">⚠ '+T("Tjek din egen bygnings vægge","Check your own building walls")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">✓ '+T("Frit udsyn","Clear view")+'</button>'):"")+(d.est?'<span class="tg a">'+T("estimat","estimate")+'</span>':"")+'</div>'
   +(d.b.length?'<div class="dd"><b>'+T("Frekvenser","Frequencies")+':</b> '+d.b.join(", ")+' MHz</div>':"")
-  +(d.addr?'<div class="dd">'+esc(d.addr)+(d.id?" · "+esc(d.id):"")+'</div>':"")+'<div class="dd"><button class="dx" id="chb" style="position:static;width:auto;padding:6px 12px;font-weight:700">'+(chosen&&chosen.n===d.n?T("Fortryd valg","Undo selection"):"✓ "+T("Vælg denne mast","Choose this mast"))+'</button></div>';
-   $("dxx").onclick=()=>$("dsh").classList.remove("show");$("chb").onclick=()=>{chosen=chosen&&chosen.n===d.n?null:d;if(chosen)win("masts");F[0].contentWindow.postMessage({t:"chosen",n:chosen?chosen.n:0},"*");hint();detail(d)};if($("ownb"))$("ownb").onclick=()=>{const k=d.n+d.name;ownOk.has(k)?ownOk.delete(k):ownOk.add(k);detail(d)};
+  +(d.addr?'<div class="dd">'+esc(d.addr)+(d.id?" · "+esc(d.id):"")+'</div>':"")+'<div class="dd"><button class="dx" id="chb" style="position:static;width:auto;padding:6px 12px;font-weight:700">'+(chosen&&chosen.n===d.n?T("Fortryd valg","Undo selection"):"✓ "+T("Vælg denne mast","Choose this mast"))+'</button>'+(chosen&&chosen.n===d.n?' <button class="dx" id="dnb" style="position:static;width:auto;padding:6px 12px;font-weight:700;background:var(--ok);color:#fff">'+T("Færdig","Done")+'</button>':"")+'</div>';
+   $("dxx").onclick=()=>$("dsh").classList.remove("show");$("chb").onclick=()=>{chosen=chosen&&chosen.n===d.n?null:d;if(chosen)win("masts");F[0].contentWindow.postMessage({t:"chosen",n:chosen?chosen.n:0},"*");hint();detail(d)};if($("dnb"))$("dnb").onclick=()=>report(d);if($("ownb"))$("ownb").onclick=()=>{const k=d.n+d.name;ownOk.has(k)?ownOk.delete(k):ownOk.add(k);detail(d)};
  $("fsh").classList.remove("show");$("dsh").classList.add("show")}
 addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="detail")detail(d.d);else
- if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else setPlace(d.lat,d.lon,true)}
+ if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else{setPlace(d.lat,d.lon,true);adrTxt=""}}
  else if(d.t==="mast"){seenMast=true;hint()}
  else if(d.t==="best"){best=d.ready?d.n:0;hint()}});
 async function search(){const q=$("q").value.trim();if(!q)return;$("q").blur();
  try{const a=await adrFind(q);if(!a){$("hint").textContent=T("Ingen adresse. Skriv vej + husnummer.","No address. Type street + number.");return}
-  show(0);setPlace(a.lat,a.lon,false)}catch(x){$("hint").textContent=T("Søgning mislykkedes","Search failed")}}
+  show(0);setPlace(a.lat,a.lon,false);adrTxt=a.label||q}catch(x){$("hint").textContent=T("Søgning mislykkedes","Search failed")}}
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 $("loc").onclick=()=>{if(!navigator.geolocation){$("hint").textContent=T("Placering understøttes ikke","Location not supported");return}
- navigator.geolocation.getCurrentPosition(p=>{show(0);setPlace(p.coords.latitude,p.coords.longitude,false)},()=>{$("hint").textContent=T("Ingen placering – søg adresse eller tryk på kortet","No location – search an address or tap the map")},{enableHighAccuracy:true,timeout:15000})};
+ navigator.geolocation.getCurrentPosition(p=>{show(0);setPlace(p.coords.latitude,p.coords.longitude,false);adrTxt=""},()=>{$("hint").textContent=T("Ingen placering – søg adresse eller tryk på kortet","No location – search an address or tap the map")},{enableHighAccuracy:true,timeout:15000})};
 let cmpOn=false,hd=null,hq=false;
 function hs(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;hd=h;
  if(!hq){hq=true;requestAnimationFrame(()=>{hq=false;if(cmpOn)F[0].contentWindow.postMessage({t:"head",h:hd},"*")})}}

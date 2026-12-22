@@ -188,7 +188,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,top+5,zz),new THREE.Vector3(0,ry,0)]),new THREE.LineBasicMaterial({color:new THREE.Color(blkR?"#ef4444":blkA?"#f59e0b":col)}));g.add(ln);
    if(j===bestJ){const A=new THREE.Vector3(x,top+5,zz),Bv=new THREE.Vector3(0,ry,0),len=A.distanceTo(Bv),cy=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,len,10),new THREE.MeshBasicMaterial({color:0x22c55e}));cy.position.copy(A).add(Bv).multiplyScalar(.5);cy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());g.add(cy)}
    const lb=badge(j+1,"",j===bestJ?"#22c55e":col);lb.position.set(x,top+32,zz);g.add(lb);
-   s.badges[j]=lb;{const t=r.t;s.info[j]={n:j+1,name:CAR[r.k].n,col,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),best:j===bestJ,est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}}
+   s.badges[j]=lb;{const t=r.t;s.info[j]={n:j+1,name:CAR[r.k].n,col,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),b4:t[5]||[],b5:t[6]||[],addr:t[7]||"",id:t[8]||"",dist:fd(r.d),best:j===bestJ,est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}}
   });
   if(BK&&z){
    const kx=R*RAD*Math.cos(here.lat*RAD)*sc,ky=R*RAD*sc,drawn=new Set();
@@ -296,7 +296,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
    const g=t[4]?"5G":(t[3]?"4G":"?");
    const p=new maplibregl.Popup({offset:14}).setHTML(`<b>${sel.length}. ${CAR[k].n}</b> · ${g}${r.x?" · "+T("estimat (anden retning)","estimate (other direction)"):""}<br>${b}° · ${fd(r.d)}<br>${esc(t[7])}`);
    const jj=sel.length-1;
-   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=WB[jj]||bk&&bk.some(e=>e.blocking&&(e.wall||e.b.h!==5)),blkA=bk&&bk.some(e=>e.blocking&&!e.wall&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
+   if(EMB){el.style.cursor="pointer";el.addEventListener("click",ev=>{ev.stopPropagation();const bk=BK&&BK[jj],blkR=WB[jj]||bk&&bk.some(e=>e.blocking&&(e.wall||e.b.h!==5)),blkA=bk&&bk.some(e=>e.blocking&&!e.wall&&e.b.h===5);try{parent.postMessage({t:"detail",d:{n:jj+1,name:CAR[k].n,col:CAR[k].l,g4:!!t[3],g5:!!t[4],b:[...new Set([...(t[5]||[]),...(t[6]||[])])].sort((a,b)=>a-b),b4:t[5]||[],b5:t[6]||[],addr:t[7]||"",id:t[8]||"",dist:fd(r.d),est:!!r.x,own:!!(OX[j]&&OX[j].through),oth:!!(BK&&BK[j]&&BK[j].some(e=>e.blocking&&!e.wall)),st:BK?(blkR?"r":blkA?"a":"ok"):"?"}},"*")}catch(x){}})}
    const mkr=new maplibregl.Marker({element:el}).setLngLat([t[1],t[0]]);if(!EMB)mkr.setPopup(p);mk.push(mkr.addTo(m));
    feats.push({type:"Feature",properties:{c:CAR[k].l},geometry:{type:"LineString",coordinates:[[here.lon,here.lat],[t[1],t[0]]]}});
    pts.push([t[1],t[0]]);
