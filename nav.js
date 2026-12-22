@@ -17,8 +17,8 @@
  };
  window.ic=function(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+S[n]+'</svg>'};
  var IC=window.ic,en=window.LANG==="en";
- var P=[["index.html","mast",T("Master","Masts"),T("Find nærmeste master","Find the nearest masts")],["sted.html","cube",T("Sted 3D","Place 3D"),T("Bygninger og master i 3D","Buildings and masts in 3D")],["signal.html","eye",T("Signalforståelse","Signal understanding"),T("Afstand vs. frit udsyn","Distance vs. line of sight")]];
- var cur=location.pathname.split("/").pop()||"index.html";
+ var P=[["app.html","mast",T("Master","Masts"),T("Find nærmeste master","Find the nearest masts")],["sted.html","cube",T("Sted 3D","Place 3D"),T("Bygninger og master i 3D","Buildings and masts in 3D")],["signal.html","eye",T("Signalforståelse","Signal understanding"),T("Afstand vs. frit udsyn","Distance vs. line of sight")]];
+ var cur=location.pathname.split("/").pop()||"index.html";if(cur==="index.html")cur="app.html";
  var home=/[?&]home\b/.test(location.search);
  var n=document.createElement("nav");n.id="gnav";n.setAttribute("aria-label",T("Sider","Pages"));
  var h='<a class="brand" href="index.html?home" title="'+T("Startside","Start page")+'"><i>'+IC("mast")+'</i><span>Mastfinder</span></a><div class="tabs">';
