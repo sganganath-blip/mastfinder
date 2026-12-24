@@ -64,11 +64,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #cmp{position:absolute;right:10px;top:calc(112px + env(safe-area-inset-top));z-index:6}
 #cmp.live{background:var(--acc);color:#fff}
 #adj{position:absolute;right:10px;top:calc(162px + env(safe-area-inset-top));z-index:6;display:none}
-html.adjm #adj{display:block;background:var(--acc)}
+html.adjm #adj{display:flex;align-items:center;justify-content:center;background:var(--acc)}
 #win{position:absolute;right:10px;top:calc(212px + env(safe-area-inset-top));z-index:6;display:none}
 html.adjm.cmpm #win{display:block}#win.live{background:var(--acc)}
 #dots[hidden],#back[hidden]{display:none!important}#qp{flex:1;min-width:0;height:44px;border:0;border-radius:22px;padding:0 16px;font:600 15px system-ui;background:#fff;box-shadow:0 2px 10px rgba(23,32,51,.2);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-html.placed #q{display:none}html.placed #qp:not([hidden]){display:block}
+html.placed #q{display:none}html.placed #qp:not([hidden]){display:flex;align-items:center;justify-content:center}#qp{flex:0 0 44px;padding:0}
 html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content:flex-end}
 #seg{display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:3px;box-shadow:0 2px 10px rgba(23,32,51,.2)}
 #seg button{border:0;background:none;border-radius:11px;padding:10px 14px;font:700 14px system-ui;color:var(--mut);cursor:pointer}
@@ -78,13 +78,13 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
 </style></head><body>
 <div id="app">
  <div id="top">
-  <button id="qp" hidden></button><input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
-  <button class="ib" id="loc" aria-label="Min placering">📍</button>
+  <button id="qp" class="ib" hidden aria-label="Søg ny adresse" data-en-t="Search another address" style="margin-right:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#172033" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
+  <button class="ib" id="loc" aria-label="Min placering" style="display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg></button>
   <button class="ib" id="trb" aria-label="Trophies">🏆</button>
   <button class="ib" id="lang"></button><button class="ib" id="mnb" aria-label="Menu">☰</button><div id="mnu" hidden style="position:absolute;right:8px;top:100%;margin-top:4px;background:#fff;color:#111;border-radius:12px;box-shadow:0 6px 24px #0005;padding:6px;z-index:30;min-width:190px;font:600 15px system-ui,sans-serif"></div>
  </div>
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
- <button class="ib" id="adj" aria-label="Flyt router">📌</button>
+ <button class="ib" id="adj" aria-label="Flyt router"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
  <button class="ib" id="win" aria-label="Vindue">🪟</button>
  <div id="hint"></div><div id="msg"></div>
  <div id="stage">
@@ -117,7 +117,7 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
 const $=i=>document.getElementById(i);
 const base=location.pathname.replace(/[^/]*$/,"");
 let cmpNag=false,cmpT=0,chosen=null,fl=null,adrTxt="";const ownOk=new Set();let place=null,rh=null,scr=0,best=0,seenMast=false;
-const ACH=[["place","📍",T("Sted valgt","Place selected")],["compass","🧭",T("Kompas tændt","Compass on")],["v3d","🧊",T("3D-visning valgt","3D view selected")],["floor","🏢",T("Etage valgt","Floor selected")],["masts","📡",T("Mast valgt","Mast selected")]];
+const ACH=[["place","✓",T("Sted valgt","Place selected")],["compass","🧭",T("Kompas tændt","Compass on")],["v3d","🧊",T("3D-visning valgt","3D view selected")],["floor","🏢",T("Etage valgt","Floor selected")],["masts","📡",T("Mast valgt","Mast selected")]];
 let got={};
 function win(k){if(got[k])return;got[k]=1;
  const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
@@ -131,11 +131,11 @@ $("mnb").onclick=e=>{e.stopPropagation();const m=$("mnu");if(!m.hidden){m.hidden
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=35";
+F[0].src="sted.html?embed=1&v=36";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
- else if(scr===0)h=place?(!cmpOn&&cmpNag?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for bedste modtagelse","Tap ‘See in 3D’ for the best reception")):T("Tryk på 📍 eller på kortet, hvor du bor","Tap the 📍 pin or the map where you live");
+ else if(scr===0)h=place?(!cmpOn&&cmpNag?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for bedste modtagelse","Tap ‘See in 3D’ for the best reception")):T("Tryk på pilen eller på kortet, hvor du bor","Tap the arrow or the map where you live");
  else if(scr===1)h=place&&rh==null?"":chosen?T("Mast fundet: nr. ","Mast found: no. ")+chosen.n+" · "+chosen.name+" · "+chosen.dist:T("Tryk på et nummer for at se status","Tap a number to see its status");
  $("hint").textContent=h}
 let adjm=false;
@@ -152,7 +152,7 @@ function show(i){
  F[0].contentWindow.postMessage({t:"closeSheet"},"*");
  hint()}
 $("seg").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)show(+b.dataset.s)};
-function pill(){const p=$("qp");if(!place){document.documentElement.classList.remove("placed");p.hidden=true;return}p.hidden=false;p.textContent="📍 "+(adrTxt||T("Valgt sted","Chosen place"));document.documentElement.classList.add("placed")}
+function pill(){const p=$("qp");if(!place){document.documentElement.classList.remove("placed");p.hidden=true;return}p.hidden=false;p.title=adrTxt||"";document.documentElement.classList.add("placed")}
 $("qp").onclick=()=>{document.documentElement.classList.remove("placed");$("q").value="";$("q").focus()};
 $("go").onclick=()=>{if(scr===1){place=null;adrTxt="";pill()}show(scr===1?0:1)};$("back").onclick=()=>show(scr-1);
 // swipe on the edges and the bars
