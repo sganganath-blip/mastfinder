@@ -196,6 +196,6 @@ html.emb:not(.v3) #v4{position:relative!important;left:0!important;width:100%!im
 html.emb:not(.v3) #v5{display:none!important}
 html.emb .maplibregl-ctrl-top-right{display:none!important}
 html.emb .maplibregl-ctrl-attrib{font-size:10px!important}
-html.emb .cbar{position:absolute!important;top:auto!important;left:50%!important;bottom:92px!important;transform:translateX(-50%) scale(.9)!important;transform-origin:center bottom!important;z-index:5}
+html.emb .cbar{position:absolute!important;top:auto!important;left:auto!important;right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:scale(.95)!important;transform-origin:right bottom!important;z-index:5}
 html.emb:not(.v3) .maplibregl-ctrl-bottom-left,html.emb:not(.v3) .maplibregl-ctrl-bottom-right{margin-bottom:74px}
 html.emb .maplibregl-ctrl-bottom-right{margin-bottom:74px}

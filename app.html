@@ -72,7 +72,7 @@ html.placed #q{display:none}html.placed #qp:not([hidden]){display:flex;align-ite
 html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content:flex-end}
 #seg{display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:3px;box-shadow:0 2px 10px rgba(23,32,51,.2)}
 #seg button{border:0;background:none;border-radius:11px;padding:10px 14px;font:700 14px system-ui;color:var(--mut);cursor:pointer}
-#seg button.on{background:var(--acc);color:#fff}#seg button:disabled{opacity:.4}
+#seg button.on{background:var(--acc);color:#fff}#seg button:disabled{opacity:.4}html.adjm #seg button[data-s="0"] span{display:none}
 #msg{font-size:13px;color:var(--mut);padding:0 14px 6px;background:var(--accs);display:none}
 #rep{position:fixed;inset:0;z-index:200;overflow:auto;background:#f4f6f9;padding:16px 16px 28px;color:#172033}#rep[hidden]{display:none}#rep .rp{max-width:560px;margin:0 auto}#rep h2{margin:4px 0 2px;font-size:24px}#rep .sub{color:#5d697e;font-size:13px;margin-bottom:12px}#rep table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(23,32,51,.1)}#rep td{white-space:pre-line;padding:11px 14px;border-bottom:1px solid #e1e6ee;font-size:15px;vertical-align:top}#rep td:first-child{color:#5d697e;width:38%}#rep tr:last-child td{border:0}#rep .rtop{position:sticky;top:-16px;z-index:2;display:flex;justify-content:space-between;gap:8px;margin:-16px -16px 8px;padding:10px 16px;background:#f4f6f9}#rep .rtop button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #c9d2e3;background:#fff;font-size:15px;font-weight:700;color:#172033}#rep .fine{color:#5d697e;font-size:12.5px;margin:12px 0}#rep .ba{display:grid;gap:8px;margin-top:14px}#rep .ba button{min-height:52px;border-radius:14px;border:1px solid #c9d2e3;background:#fff;font-size:16px;font-weight:700;color:#172033}#rep .ba .p{background:#1c4fd7;color:#fff;border-color:#1c4fd7}@media print{body>*:not(#rep){display:none!important}#rep{position:static;overflow:visible}#rep .ba{display:none}}
 </style></head><body>
@@ -133,7 +133,7 @@ $("mnb").onclick=e=>{e.stopPropagation();const m=$("mnu");if(!m.hidden){m.hidden
 $("lang").textContent=LANG==="en"?"DA":"EN";$("lang").onclick=()=>setLang(LANG==="en"?"da":"en");
 I18N.apply();document.title=T("Mastefinder","Mast finder");
 const F=[$("f1"),$("f1")];
-F[0].src="sted.html?embed=1&v=37";
+F[0].src="sted.html?embed=1&v=38";
 function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
