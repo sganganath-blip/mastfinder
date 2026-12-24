@@ -66,9 +66,7 @@
   var i=0,bs=[];
   function set(k){i=(k+views.length)%views.length;bs.forEach(function(b,j){b.classList.toggle("on",j===i)});go(views[i][0])}
   function mk(t,f,l){var b=document.createElement("button");b.innerHTML=t;b.setAttribute("aria-label",l||t);b.onclick=f;bar.appendChild(b);return b}
-  mk(IC("left"),function(){set(i-1)},T("Forrige visning","Previous view"));
   views.forEach(function(v,j){bs.push(mk(v[1],function(){set(j)}))});
-  mk(IC("right"),function(){set(i+1)},T("Næste visning","Next view"));
   host.appendChild(bar);
   ["pointerdown","pointermove","pointerup","wheel"].forEach(function(t){bar.addEventListener(t,function(e){e.stopPropagation()})});
   addEventListener("keydown",function(e){
