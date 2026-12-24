@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .dx{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px}
 .tg{display:inline-block;margin:10px 6px 0 0;padding:6px 12px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px}
 .tg.g{background:#e8f6ee;color:var(--ok)}.tg.r{background:#fde8e8;color:#b91c1c}.tg.a{background:#fff3dc;color:#92400e}
-.dd{margin-top:8px;color:var(--mut);font-size:13px}
+.dd{margin-top:8px;color:var(--mut);font-size:13px}#dc .tg{margin:6px 6px 0 0;padding:3px 10px;font-size:13px}#dc .dd{margin-top:6px;font-size:12px;line-height:1.35}#dc .dd b{font-weight:600}#dc .act{display:flex;gap:8px;margin-top:8px}#dc .act button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 16px system-ui;color:var(--tx)}#dc .act button.pri{background:var(--acc);border-color:var(--acc);color:#fff}#dc .act button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 #app{display:block}
 #stage{position:absolute;inset:0;flex:none}
 #top{position:absolute;top:0;left:0;right:0;background:transparent;border:0;pointer-events:none}
@@ -137,6 +137,7 @@ function hint(){
  let h;
  if(adjm){h=T("Tryk præcist hvor routeren står – eller træk den røde prik. Tryk så ‘Se i 3D’","Tap exactly where the router is – or drag the red dot. Then tap ‘See in 3D’");}
  else if(scr===0)h=place?(!cmpOn&&cmpNag?T("Tryk på 🧭 og vend kortet efter dig – tryk så ‘Se i 3D’","Tap 🧭 so the map turns with you – then tap ‘See in 3D’"):T("Tryk på ‘Se i 3D’ for bedste modtagelse","Tap ‘See in 3D’ for the best reception")):T("Tryk på pilen eller på kortet, hvor du bor","Tap the arrow or the map where you live");
+ else if(scr===1&&$("dsh").classList.contains("show")&&dcur)h=chosen&&chosen.n===dcur.n?T("Valgt – se rapport, eller tryk på et andet nummer","Selected – see the report, or tap another number"):T("Tryk på et andet nummer – eller brug denne mast","Tap another number – or use this mast");
  else if(scr===1)h=place&&rh==null?"":chosen?T("Mast fundet: nr. ","Mast found: no. ")+chosen.n+" · "+chosen.name+" · "+chosen.dist:T("Tryk på et nummer for at se status","Tap a number to see its status");
  $("hint").textContent=h}
 let adjm=false;
@@ -188,14 +189,14 @@ function report(d){ const st={ok:T("Frit udsyn","Clear view"),r:T("Anden bygning
  $("rpp").onclick=()=>print();
  $("rps").onclick=()=>{const tx="Mastfinder\n"+rows.map(x=>x[0]+": "+x[1]).join("\n");if(navigator.share)navigator.share({title:"Mastfinder",text:tx}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>{$("rps").textContent=T("Kopieret","Copied")})};
  $("rpb").onclick=()=>{r.hidden=true};$("rpb2").onclick=()=>{r.hidden=true};$("rph2").onclick=()=>{location.href="index.html?home"};
-$("rph").onclick=()=>{location.href="index.html?home"}}function detail(d){
+$("rph").onclick=()=>{location.href="index.html?home"}}let dcur=null;function detail(d){dcur=d;
  const st={ok:["g",T("Frit udsyn","Clear view")],r:["r",d.own?T("Anden bygning i vejen + tjek egen bygning","Another building in the way + check your own building"):T("Anden bygning i vejen","Another building in the way")],a:["a",T("Usikker bygning i vejen","Uncertain building in the way")]}[d.st];
  $("dc").innerHTML='<div class="dh"><div class="dn" style="background:'+d.col+'">'+d.n+'</div><div class="dt"><b>'+esc(d.name)+'</b><span>'+d.dist+(chosen&&chosen.n===d.n?" · 🟢 "+T("valgt mast","selected mast"):"")+'</span></div><button class="dx" id="dxx">✕</button></div>'
   +'<div>'+(d.g5?'<span class="tg g">5G</span>':"")+(d.g4?'<span class="tg">4G</span>':"")+(st?'<span class="tg '+st[0]+'">'+st[1]+'</span>':"")+(d.own&&d.st==="ok"?(ownOk.has(d.n+d.name)?'<span class="tg g">✓ '+T("Egen bygning: frit udsyn bekræftet","Own building: clear view confirmed")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">'+T("Fortryd","Undo")+'</button>':'<span class="tg a">⚠ '+T("Tjek din egen bygnings vægge","Check your own building walls")+'</span> <button class="dx" id="ownb" style="position:static;width:auto;padding:0 8px">✓ '+T("Frit udsyn","Clear view")+'</button>'):"")+(d.est?'<span class="tg a">'+T("estimat","estimate")+'</span>':"")+'</div>'
-  +(d.b.length?'<div class="dd"><b>'+T("Frekvenser","Frequencies")+':</b> '+d.b.join(", ")+' MHz</div>':"")
-  +(d.addr?'<div class="dd">'+esc(d.addr)+(d.id?" · "+esc(d.id):"")+'</div>':"")+'<div class="dd"><button class="dx" id="chb" style="position:static;width:auto;padding:6px 12px;font-weight:700">'+(chosen&&chosen.n===d.n?T("Fortryd valg","Undo selection"):"✓ "+T("Vælg denne mast","Choose this mast"))+'</button>'+(chosen&&chosen.n===d.n?' <button class="dx" id="dnb" style="position:static;width:auto;padding:6px 12px;font-weight:700;background:var(--ok);color:#fff">'+T("Færdig","Done")+'</button>':"")+'</div>';
-   $("dxx").onclick=()=>$("dsh").classList.remove("show");$("chb").onclick=()=>{chosen=chosen&&chosen.n===d.n?null:d;if(chosen)win("masts");F[0].contentWindow.postMessage({t:"chosen",n:chosen?chosen.n:0},"*");hint();detail(d)};if($("dnb"))$("dnb").onclick=()=>report(d);if($("ownb"))$("ownb").onclick=()=>{const k=d.n+d.name;ownOk.has(k)?ownOk.delete(k):ownOk.add(k);detail(d)};
- $("fsh").classList.remove("show");$("dsh").classList.add("show")}
+  +((d.b.length||d.addr)?'<div class="dd">'+(d.b.length?d.b.join(", ")+' MHz':"")+(d.b.length&&d.addr?" · ":"")+(d.addr?esc(d.addr)+(d.id?" · "+esc(d.id):""):"")+'</div>':"")
+  +'<div class="act"><button id="chb" class="'+(chosen&&chosen.n===d.n?'':'pri')+'">'+(chosen&&chosen.n===d.n?T("Fortryd valg","Undo"):"✓ "+T("Brug denne mast","Use this mast"))+'</button>'+(chosen&&chosen.n===d.n?'<button id="dnb" class="ok">'+T("Se rapport","See report")+'</button>':"")+'</div>';
+   $("dxx").onclick=()=>{$("dsh").classList.remove("show");hint()};$("chb").onclick=()=>{chosen=chosen&&chosen.n===d.n?null:d;if(chosen)win("masts");F[0].contentWindow.postMessage({t:"chosen",n:chosen?chosen.n:0},"*");hint();detail(d)};if($("dnb"))$("dnb").onclick=()=>report(d);if($("ownb"))$("ownb").onclick=()=>{const k=d.n+d.name;ownOk.has(k)?ownOk.delete(k):ownOk.add(k);detail(d)};
+ $("fsh").classList.remove("show");$("dsh").classList.add("show");hint()}
 addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="detail")detail(d.d);else
  if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else{setPlace(d.lat,d.lon,true);adrTxt=""}}
