@@ -121,7 +121,7 @@ const ACH=[["place","✓",T("Sted valgt","Place selected")],["compass","🧭",T(
 let got={};
 function win(k){if(got[k])return;got[k]=1;
  const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
-function lvl(){const n=ACH.filter(a=>got[a[0]]).length;const c=n===5?"#16a34a":"#2563eb";let h='<svg width="32" height="18" viewBox="0 0 32 18" role="img" aria-label="'+n+'/5"><rect x="0.8" y="1.8" width="27" height="14.4" rx="3" fill="none" stroke="#64748b" stroke-width="1.6"/><rect x="29" y="6" width="2.6" height="6" rx="1" fill="#64748b"/>';for(let i=0;i<5;i++)h+='<rect x="'+(2.8+i*4.8)+'" y="4" width="3.8" height="10" rx="1" fill="'+(i<n?c:"#e2e8f0")+'"/>';$("trb").innerHTML=h+'</svg>'}
+function lvl(){const n=ACH.filter(a=>got[a[0]]).length;const c=n===5?"#16a34a":"#2563eb";$("trb").setAttribute("aria-label",n+"/5");$("trb").innerHTML='<span style="display:flex;align-items:center;gap:6px"><span style="width:34px;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;display:block"><span style="display:block;height:100%;width:'+n*20+'%;background:'+c+';transition:width .3s"></span></span><b style="font:700 12px system-ui;color:'+c+'">'+(n===5?"\u2713":n+"/5")+'</b></span>'}
 function drawAch(){lvl();$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'" data-k="'+a[0]+'" style="cursor:pointer"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
 drawAch();
 $("al").onclick=e=>{const c=e.target.closest(".ach");if(!c)return;const k=c.dataset.k;$("tro").classList.remove("show");
