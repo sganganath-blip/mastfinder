@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .chips{display:flex;gap:8px;overflow-x:auto}
 .chips button{flex:0 0 auto;min-width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font:700 18px system-ui}
 .chips button:active{background:var(--accs)}
-.sk{margin-top:2px;background:none;border:0;color:var(--mut);font:inherit;padding:8px}
+.sk{margin-top:2px;background:none;border:0;color:var(--mut);font:inherit;padding:8px}.flr{display:flex;align-items:center;gap:8px}.flr .sk{margin:0;padding:8px 4px}.flr input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--acc)}.flr #fn{width:58px;height:44px;border-radius:12px;border:1px solid var(--line);font:700 18px system-ui;text-align:center;color:var(--tx)}#fok{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 16px system-ui}
 #tro{position:fixed;inset:0;z-index:60;background:rgba(23,32,51,.5);display:none;align-items:flex-end}
 #tro.show{display:flex}
 #tro>div{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80%;overflow:auto}
@@ -99,9 +99,8 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
    <button class="sk" id="wcm" data-en="Use the compass instead">Brug kompas i stedet</button><button class="sk" id="wno" data-en="I can't see outside">Jeg kan ikke se udenfor</button>
   </div>
   <div class="sheet" id="fsh">
-   <h3 data-en="Which floor is your router on?">Hvilken etage står routeren på?</h3>
-   <div class="chips" id="fch"></div>
-   <button class="sk" id="fsk" data-en="Skip">Spring over</button>
+   <h3 data-en="Which floor is your router on? (0 = ground)">Hvilken etage står routeren på? (0 = stue)</h3>
+   <div class="flr"><input type="range" id="fr" min="0" max="12" value="1" aria-label="Floor"><input type="number" id="fn" min="0" max="30" value="1" inputmode="numeric" aria-label="Floor"><button id="fok">OK</button><button class="sk" id="fsk" data-en="Skip">Spring over</button></div>
   </div>
  </div>
  <div id="bar">
@@ -162,9 +161,12 @@ let sx=null;
 function sw(el){el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
  el.addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)show(scr+(d<0?1:-1))},{passive:true})}
 ["eL","eR","bar","hint"].forEach(i=>sw($(i)));
-$("fch").innerHTML=[0,1,2,3,4,5].map(n=>'<button data-f="'+n+'">'+(n===0?T("Stue","Ground"):n)+'</button>').join("")+'<button data-f="8">8+</button>';
 function setFloor(n){fl=n;rh=n*3+2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:rh},"*");win("floor");askWin();hint()}
-$("fch").onclick=e=>{const b=e.target.closest("button");if(b)setFloor(+b.dataset.f)};
+function fprev(v){F[1].contentWindow.postMessage({t:"rh",v:v*3+2},"*")}
+$("fr").oninput=()=>{$("fn").value=$("fr").value;fprev(+$("fr").value)};
+$("fn").oninput=()=>{let v=Math.max(0,Math.min(30,Math.round(+$("fn").value)||0));$("fr").value=Math.min(12,v);fprev(v)};
+$("fn").onkeydown=e=>{if(e.key==="Enter")$("fok").click()};
+$("fok").onclick=()=>setFloor(Math.max(0,Math.min(30,Math.round(+$("fn").value)||0)));
 $("fsk").onclick=()=>{fl=null;rh=2;$("fsh").classList.remove("show");F[1].contentWindow.postMessage({t:"rh",v:2},"*");askWin();hint()};
 function askWin(){}
 function needFloor(){if(place&&rh==null)$("fsh").classList.add("show")}
