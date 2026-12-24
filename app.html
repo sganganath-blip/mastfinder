@@ -80,7 +80,7 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
  <div id="top">
   <button id="qp" class="ib" hidden aria-label="Søg ny adresse" data-en-t="Search another address" style="margin-right:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#172033" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button><input id="q" type="search" placeholder="Søg adresse…" data-en-ph="Search address…" autocomplete="off" enterkeyhint="search">
   <button class="ib" id="loc" aria-label="Min placering" style="display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg></button>
-  <button class="ib" id="trb" aria-label="Trophies">🏆</button>
+  <button class="ib" id="trb" aria-label="Progress" data-en-t="Progress" title="Fremskridt" style="display:flex;align-items:center;justify-content:center"></button>
   <button class="ib" id="lang"></button><button class="ib" id="mnb" aria-label="Menu">☰</button><div id="mnu" hidden style="position:absolute;right:8px;top:100%;margin-top:4px;background:#fff;color:#111;border-radius:12px;box-shadow:0 6px 24px #0005;padding:6px;z-index:30;min-width:190px;font:600 15px system-ui,sans-serif"></div>
  </div>
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
@@ -110,7 +110,7 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
   <button id="go"></button>
  </div>
 </div>
-<div id="tro"><div><h3 style="margin:0" data-en="Achievements">Bedrifter</h3><div id="al"></div><button class="sk" id="trc" data-en="Close">Luk</button></div></div>
+<div id="tro"><div><h3 style="margin:0" data-en="Progress">Fremskridt</h3><div id="al"></div><button class="sk" id="trc" data-en="Close">Luk</button></div></div>
 <div id="rep" hidden></div><div id="toast"></div>
 <script src="adr.js?v=3"></script>
 <script>
@@ -121,7 +121,9 @@ const ACH=[["place","✓",T("Sted valgt","Place selected")],["compass","🧭",T(
 let got={};
 function win(k){if(got[k])return;got[k]=1;
  const t=$("toast"),a=ACH.find(x=>x[0]===k);t.textContent=a[1]+" "+a[2];t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);drawAch()}
-function drawAch(){$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'" data-k="'+a[0]+'" style="cursor:pointer"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
+function lvl(){const n=ACH.filter(a=>got[a[0]]).length;let h='<svg width="26" height="22" viewBox="0 0 26 22" role="img" aria-label="'+n+'/5">';for(let i=0;i<5;i++){const ht=6+i*4;h+='<rect x="'+(i*5.2)+'" y="'+(22-ht)+'" width="3.6" height="'+ht+'" rx="1.2" fill="'+(i<n?(n===5?'#16a34a':'#2563eb'):'#cbd5e1')+'"/>'}$("trb").innerHTML=h+'</svg>'}
+function drawAch(){lvl();$("al").innerHTML=ACH.map(a=>'<div class="ach'+(got[a[0]]?" on":"")+'" data-k="'+a[0]+'" style="cursor:pointer"><span class="e">'+a[1]+'</span><b>'+a[2]+'</b></div>').join("")}
+drawAch();
 $("al").onclick=e=>{const c=e.target.closest(".ach");if(!c)return;const k=c.dataset.k;$("tro").classList.remove("show");
  if(k==="place"||!place){show(0);return}
  if(k==="compass"){show(0);if(!cmpOn)$("cmp").click();return}
