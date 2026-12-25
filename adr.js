@@ -12,16 +12,33 @@ function utm32(E,N){ // ETRS89 / UTM32N -> lat/lon (GRS80 ~ WGS84)
   return [lat*180/Math.PI,9+lon*180/Math.PI];
 }
 async function j(u){var r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
-window.adrFind=async function(q){
-  if(!/\d/.test(q))return null; // street + house number needed; town/street-only is not supported
-  var s=await j(B+"/soeg?max=5&token="+TOK+"&tekst="+encodeURIComponent(q));
-  var f=(s.fund||[]).filter(function(x){return x.type==="adresse"||x.type==="husnummer"})[0];
-  if(!f)return null;
+function pick(fund,q){ // prefer the hit whose title contains most of the typed words (town / postcode)
+  var w=q.toLowerCase().split(/[\s,]+/).filter(Boolean),best=null,bs=-1;
+  fund.forEach(function(x){var s=0,tl=(x.titel||"").toLowerCase();w.forEach(function(k){if(tl.indexOf(k)>=0)s++});if(s>bs){bs=s;best=x}});
+  return best;
+}
+async function search(q,n){
+  var s=await j(B+"/soeg?max="+n+"&token="+TOK+"&tekst="+encodeURIComponent(q));
+  return (s.fund||[]).filter(function(x){return x.type==="adresse"||x.type==="husnummer"});
+}
+async function resolve(f){
   var hid=f.husnummerId||f.id;
   var h=await j(B+"/husnumre?token="+TOK+"&id_lokalids="+encodeURIComponent(hid));
   var k=h.husnumre&&h.husnumre[0]&&h.husnumre[0].adgangspunkt&&h.husnumre[0].adgangspunkt.koordinater;
   if(!k)return null;
   var ll=utm32(k.x,k.y);
   return {lat:ll[0],lon:ll[1],label:f.titel};
+}
+function score(x,w){var tl=(x.titel||"").toLowerCase(),s=0;w.forEach(function(k){if(tl.indexOf(k)>=0)s++});return s}
+window.adrSuggest=async function(q){
+  var w=q.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  return (await search(q,30)).map(function(x,i){return {titel:x.titel,f:x,s:score(x,w),i:i}})
+    .sort(function(a,b){return b.s-a.s||a.i-b.i});
+};
+window.adrResolve=resolve;
+window.adrFind=async function(q){
+  if(!/\d/.test(q))return null; // street + house number needed
+  var f=pick(await search(q,20),q);
+  return f?resolve(f):null;
 };
 })();

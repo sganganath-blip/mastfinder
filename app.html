@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:absolute;inset:0;flex:none}
 #top{position:absolute;top:0;left:0;right:0;background:transparent;border:0;pointer-events:none}
 #top>*{pointer-events:auto}
-#q{background:#fff;box-shadow:0 2px 10px rgba(23,32,51,.2);border:0}
+#q{background:#fff;box-shadow:0 2px 10px rgba(23,32,51,.2);border:0}#sug{position:absolute;top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;max-width:560px;z-index:40;background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(23,32,51,.3);overflow:hidden}#sug:empty{display:none}#sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:13px 16px;font:inherit;font-size:16px;color:var(--tx)}#sug button:last-child{border:0}#sug button:active{background:var(--accs)}
 .ib{box-shadow:0 2px 10px rgba(23,32,51,.2);border:0}
 #hint:empty{display:none}#hint{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border-radius:20px;box-shadow:0 2px 10px rgba(23,32,51,.2);pointer-events:none;min-height:0;padding:7px 16px;background:#fff}
 #bar{position:absolute;left:0;right:0;bottom:0;background:transparent;border:0;pointer-events:none}
@@ -86,7 +86,7 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
  <button class="ib" id="cmp" aria-label="Kompas">🧭</button>
  <button class="ib" id="adj" aria-label="Flyt router"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
  <button class="ib" id="win" aria-label="Vindue">🪟</button>
- <div id="hint"></div><div id="msg"></div>
+ <div id="sug"></div><div id="hint"></div><div id="msg"></div>
  <div id="stage">
   <div id="track">
    <iframe id="f1" title="map"></iframe>
@@ -111,7 +111,7 @@ html.adjm #qp,html.adjm #q{display:none!important}html.adjm #top{justify-content
 </div>
 <div id="tro"><div><h3 style="margin:0" data-en="Progress">Fremskridt</h3><div id="al"></div><button class="sk" id="trc" data-en="Close">Luk</button></div></div>
 <div id="rep" hidden></div><div id="toast"></div>
-<script src="adr.js?v=3"></script>
+<script src="adr.js?v=5"></script>
 <script>
 const $=i=>document.getElementById(i);
 const base=location.pathname.replace(/[^/]*$/,"");
@@ -202,9 +202,18 @@ addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="pick"){if(d.adj)place={lat:d.lat,lon:d.lon};else{setPlace(d.lat,d.lon,true);adrTxt=""}}
  else if(d.t==="mast"){seenMast=true;hint()}
  else if(d.t==="best"){best=d.ready?d.n:0;hint()}});
-async function search(){const q=$("q").value.trim();if(!q)return;$("q").blur();
- try{const a=await adrFind(q);if(!a){$("hint").textContent=T("Ingen adresse. Skriv vej + husnummer.","No address. Type street + number.");return}
-  show(0);setPlace(a.lat,a.lon,false);adrTxt=a.label||q}catch(x){$("hint").textContent=T("Søgning mislykkedes","Search failed")}}
+function goAdr(a,q){$("sug").innerHTML="";$("q").blur();show(0);setPlace(a.lat,a.lon,false);adrTxt=a.label||q}
+let sgT=0,sgQ="";
+function sugClear(){$("sug").innerHTML=""}
+async function suggest(){const q=$("q").value.trim();sgQ=q;if(q.length<3){sugClear();return}
+ try{const r=await adrSuggest(q);if(q!==sgQ)return;const s=$("sug");s.innerHTML="";
+  r.slice(0,6).forEach(x=>{const b=document.createElement("button");b.textContent=x.titel;b.onmousedown=e=>e.preventDefault();b.onclick=async()=>{try{const a=await adrResolve(x.f);if(a)goAdr(a,x.titel)}catch(e){$("hint").textContent=T("S\u00f8gning mislykkedes","Search failed")}};s.appendChild(b)})}catch(e){sugClear()}}
+$("q").addEventListener("input",()=>{clearTimeout(sgT);sgT=setTimeout(suggest,250)});
+$("q").addEventListener("blur",()=>setTimeout(sugClear,200));
+async function search(){const q=$("q").value.trim();if(!q)return;
+ try{let a=await adrFind(q);if(!a){const r=await adrSuggest(q);if(r.length)a=await adrResolve(r[0].f)}
+  if(!a){$("hint").textContent=T("Ingen adresse. Skriv vej + husnummer.","No address. Type street + number.");return}
+  goAdr(a,q)}catch(x){$("hint").textContent=T("S\u00f8gning mislykkedes","Search failed")}}
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
 $("loc").onclick=()=>{if(!navigator.geolocation){$("hint").textContent=T("Placering understøttes ikke","Location not supported");return}
  navigator.geolocation.getCurrentPosition(p=>{show(0);setPlace(p.coords.latitude,p.coords.longitude,false);adrTxt=""},()=>{$("hint").textContent=T("Ingen placering – søg adresse eller tryk på kortet","No location – search an address or tap the map")},{enableHighAccuracy:true,timeout:15000})};
