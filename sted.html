@@ -120,8 +120,13 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   build5(CUR.here,CUR.sel,Z);
   table();
  }
- function label(l1,l2,col){const c=document.createElement("canvas");c.width=256;c.height=72;const g=c.getContext("2d");g.fillStyle="rgba(14,24,48,.88)";g.fillRect(0,0,256,72);g.fillStyle=col;g.font="bold 22px system-ui";g.textAlign="center";g.fillText(l1,128,28);g.fillStyle="#e5e7eb";g.font="20px system-ui";g.fillText(l2,128,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(140,39,1);return s}
- function badge(n,t,col){const c=document.createElement("canvas");c.width=192;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(96,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,96,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,96,110);g.fillStyle="#e5e7eb";g.fillText(t,96,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(72,48,1);return s}
+ function label(l1,l2,col){const c=document.createElement("canvas");c.width=256;c.height=72;const g=c.getContext("2d");g.fillStyle="rgba(14,24,48,.88)";g.fillRect(0,0,256,72);g.fillStyle=col;g.font="bold 22px system-ui";g.textAlign="center";g.fillText(l1,128,l2?28:46);g.fillStyle="#e5e7eb";g.font="20px system-ui";if(l2)g.fillText(l2,128,58);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(140,39,1);return s}
+ function routerIcon(){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.translate(64,64);g.lineCap="round";g.lineJoin="round";
+  [[11,"rgba(5,20,10,.9)"],[5,"#22ff66"]].forEach(function(o){g.lineWidth=o[0];g.strokeStyle=o[1];g.beginPath();g.arc(0,0,30,0,7);
+   [[1,0],[0,1],[-1,0],[0,-1]].forEach(function(d){var x=d[0],y=d[1],px=-y,py=x;g.moveTo(x*30,y*30);g.lineTo(x*54,y*54);g.moveTo(x*54+px*9-x*9,y*54+py*9-y*9);g.lineTo(x*54,y*54);g.lineTo(x*54-px*9-x*9,y*54-py*9-y*9)});g.stroke()});
+  g.fillStyle="#22ff66";g.beginPath();g.arc(0,0,7,0,7);g.fill();
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(36,36,1);return s}
+  function badge(n,t,col){const c=document.createElement("canvas");c.width=192;c.height=128;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(96,40,34,0,7);g.fill();g.stroke();g.fillStyle="#000";g.font="bold 44px system-ui";g.textAlign="center";g.fillText(n,96,56);g.font="bold 26px system-ui";g.lineWidth=5;g.strokeStyle="#0e1830";g.strokeText(t,96,110);g.fillStyle="#e5e7eb";g.fillText(t,96,110);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(72,48,1);return s}
  function init5(){
   if(S5)return S5;
   if(!window.THREE){$("v5").innerHTML='<div class="s" style="padding:20px">'+T("3D kunne ikke indlæses (three.js er ikke tilgængelig).","3D could not be loaded (three.js is not available).")+'</div>';return null}
@@ -171,9 +176,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
   const zh=z?z[0]:0,ry=Y(zh)+rh*vs;s.myEye=ry+6;
   if(z&&Y(zh)>0){const p=new THREE.Mesh(new THREE.CylinderGeometry(6,6,Y(zh),10),new THREE.MeshLambertMaterial({color:0x475569}));p.position.y=Y(zh)/2;g.add(p)}
   const gm=new THREE.MeshLambertMaterial({color:0x16a34a});const me=new THREE.Mesh(new THREE.CylinderGeometry(2,2,Math.max(rh*vs,6),8),new THREE.MeshLambertMaterial({color:0x94a3b8}));me.position.y=Y(zh)+Math.max(rh*vs,6)/2;g.add(me);
-  const rb=new THREE.Mesh(new THREE.BoxGeometry(26,8,18),gm);rb.position.y=Y(zh)+Math.max(rh*vs,6)+4;g.add(rb);s.rt=[rb];
-  [-8,8].forEach(ax=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,16,6),gm);an.position.set(ax,Y(zh)+Math.max(rh*vs,6)+16,-5);g.add(an);s.rt.push(an)});
-  const dl=label(T("Din router","Your router"),z?Math.round(z[0]+rh)+" m":"","#22c55e");dl.position.set(0,Y(zh)+Math.max(rh*vs,6)+50,0);dl.scale.set(84,23,1);g.add(dl);s.rt.push(dl);
+  const ic=routerIcon();ic.position.set(0,Y(zh)+Math.max(rh*vs,6)+10,0);g.add(ic);s.rt=[ic];
   let bestJ=(window.CHOSEN||0)-1;sel.forEach((r,j)=>{if(bestJ<0||cost(r,j)<cost(sel[bestJ],bestJ))bestJ=j});bestJ=(window.CHOSEN||0)-1;
   try{parent!==window&&parent.postMessage({t:"best",n:bestJ+1,ready:bestJ>=0},"*")}catch(e){}
   sel.forEach((r,j)=>{
@@ -198,7 +201,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
     const sh=new THREE.Shape(e.b.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
     const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:e.b.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:e.blocking?(e.b.h===5?0xf59e0b:0xdc2626):0x64748b,transparent:true,opacity:.85}));
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(e.zt);g.add(mesh);e.b.mesh=mesh;
-    if(e.blocking){const tl=label("≈"+Math.round(e.b.h)+" m",e.b.h===5?T("usikker","uncertain"):T("i vejen","in the way"),e.b.h===5?"#f59e0b":"#ef4444");tl.scale.set(84,23,1);let cx=0,cy=0;e.b.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=e.b.ring.length;cy/=e.b.ring.length;tl.position.set((cx-here.lon)*kx,Y(e.zt)+e.b.h*vs+14,-(cy-here.lat)*ky);g.add(tl)}
+    if(e.blocking){const tl=label(e.b.h===5?T("usikker","uncertain"):T("i vejen","in the way"),"",e.b.h===5?"#f59e0b":"#ef4444");tl.scale.set(84,23,1);let cx=0,cy=0;e.b.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=e.b.ring.length;cy/=e.b.ring.length;tl.position.set((cx-here.lon)*kx,Y(e.zt)+e.b.h*vs+14,-(cy-here.lat)*ky);g.add(tl)}
    }));
   }
   if(BL&&BL!=="far"&&z){
@@ -208,7 +211,7 @@ td,th{border-bottom:1px solid #243049;padding:5px;text-align:left}
     const sh=new THREE.Shape(own.ring.map(q=>new THREE.Vector2((q[0]-here.lon)*kx,(q[1]-here.lat)*ky)));
     const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:own.h*vs,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:.6}));
     mesh.rotation.x=-Math.PI/2;mesh.position.y=Y(z[0]);g.add(mesh);
-    const tl=label(T("Din bygning ≈","Your building ≈")+Math.round(own.h)+" m",o.d>0?T("antaget (GPS ca. ","assumed (GPS about ")+Math.round(o.d)+T(" m ude)"," m off)"):own.h===5?T("højde usikker","height uncertain"):T("ca.","approx."),"#38bdf8");tl.scale.set(120,34,1);
+    const tl=label(T("Din bygning","Your building"),"","#38bdf8");tl.scale.set(100,24,1);
     let cx=0,cy=0;own.ring.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=own.ring.length;cy/=own.ring.length;
     tl.position.set((cx-here.lon)*kx,Y(z[0])+own.h*vs+16,-(cy-here.lat)*ky);g.add(tl);
    }
